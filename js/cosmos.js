@@ -101,10 +101,10 @@ function buildScene(ctx) {
     h('button', { type: 'button', class: 'cx-pill ghost', onclick: () => ctx.go('revisions') }, 'Réviser'));
   const head = h('div', { class: 'cx-head' }, kicker, title, line, score, cta);
   const orbit = h('div', { class: 'cx-orbit', role: 'group', 'aria-label': 'Moyennes provisoires des UE' });
-  const note = h('p', { class: 'cx-orbit-note' }, 'Une canette par UE, remplie selon ta moyenne · le pointillé, c’est 10.');
+  const note = h('p', { class: 'cx-orbit-note' }, 'Une canette par UE, remplie selon ta moyenne · Le pointillé, c’est 10.');
   const snd = h('button', { type: 'button', class: 'cx-sound', 'aria-pressed': 'false', onclick: () => toggleSound(snd) },
-    h('span', { class: 'cx-bars', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), h('b', null, 'SON'), h('em', null, 'off'), h('small', null, 'touche pour activer'));
-  const skip = h('button', { type: 'button', class: 'cx-skip', onclick: () => document.querySelector('.cx-board')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' }) }, 'défile ↓');
+    h('span', { class: 'cx-bars', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), h('b', null, 'SON'), h('em', null, 'OFF'), h('small', null, 'Touche pour activer'));
+  const skip = h('button', { type: 'button', class: 'cx-skip', onclick: () => document.querySelector('.cx-board')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' }) }, 'Défile ↓');
   const stick = h('div', { class: 'cx-stick' }, cv, head, h('div', { class: 'cx-orbit-wrap' }, orbit, note), skip, snd);
   scene = { el: h('section', { class: 'cx-intro', 'aria-label': 'Accueil' }, stick), cv, kicker, title, line, score, head, orbit, note, snd, skip, p: 0, sig: '', planet: null, size: [0, 0] };
   startLoop();
@@ -243,8 +243,8 @@ function toggleSound(btn) {
   }
   const on = !!(au && au.on);
   btn.setAttribute('aria-pressed', String(on)); btn.classList.toggle('on', on);
-  btn.querySelector('em').textContent = on ? 'on' : 'off';
-  btn.querySelector('small').textContent = on ? 'touche pour couper' : 'touche pour activer';
+  btn.querySelector('em').textContent = on ? 'ON' : 'OFF';
+  btn.querySelector('small').textContent = on ? 'Touche pour couper' : 'Touche pour activer';
 }
 function updateSound(p, visible) {
   if (!au || !au.on) return;

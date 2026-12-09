@@ -890,7 +890,7 @@ body{transition:background-color .35s}
 
 /* Coque : barre du haut en verre, menu sobre */
 [data-look=cosmos] .sidebar{background:#000;border-right:1px solid var(--border)}
-[data-look=cosmos] .brand-name{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;text-transform:lowercase;font-size:17px}
+[data-look=cosmos] .brand-name{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;font-size:17px}
 [data-look=cosmos] .brand-name::before{content:"● ";font-size:11px;vertical-align:2px}
 [data-look=cosmos] .logo rect{fill:#fff}[data-look=cosmos] .logo g,[data-look=cosmos] .logo path{stroke:#000}
 [data-look=cosmos] .nav-item{border:1px solid transparent;color:var(--muted);font-weight:500;letter-spacing:-.01em}
@@ -917,7 +917,7 @@ body{transition:background-color .35s}
 /* En-têtes de page : grandes typos minuscules sur fond noir */
 [data-look=cosmos] .page-head{background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--border);border-radius:0;padding:clamp(18px,4vw,56px) 0 22px}
 [data-look=cosmos] .page-head::before,[data-look=cosmos] .page-head::after{display:none}
-[data-look=cosmos] .page-head h1{font-weight:600;font-size:clamp(40px,7vw,92px);letter-spacing:-.055em;text-transform:lowercase;line-height:.95}
+[data-look=cosmos] .page-head h1{font-weight:600;font-size:clamp(40px,7vw,92px);letter-spacing:-.055em;line-height:.95}
 [data-look=cosmos] .page-head h1::after{content:"."}
 [data-look=cosmos] .page-sub{color:var(--muted);opacity:1}
 [data-look=cosmos] .page-head .btn{background:transparent;color:#fff;border-color:var(--border-strong)}

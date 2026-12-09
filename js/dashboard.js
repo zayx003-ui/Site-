@@ -202,7 +202,7 @@ export function renderDashboard(host, ctx) {
   const cosmos = isCosmos();
   if (cosmos) {
     host.appendChild(cosmosIntro(ctx));
-    host.appendChild(h('div', { class: 'cx-board' }, h('p', { class: 'cx-label' }, 'tableau de bord'), h('h2', { class: 'cx-board-t' }, 'aujourd’hui.')));
+    host.appendChild(h('div', { class: 'cx-board' }, h('p', { class: 'cx-label' }, 'Tableau de bord'), h('h2', { class: 'cx-board-t' }, 'Aujourd’hui.')));
   } else host.appendChild(hero(ctx));
   const mq = marquee(ctx); if (mq) host.appendChild(mq);
   const xc = examCard(ctx); if (xc) host.appendChild(xc);

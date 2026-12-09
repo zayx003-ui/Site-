@@ -210,7 +210,11 @@ function boot() {
   });
   loadAll();
   if ('serviceWorker' in navigator && window.isSecureContext) {
-    navigator.serviceWorker.register('sw.js').catch((e) => console.warn('[sw]', e.message));
+    const hadCtrl = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    // Quand une nouvelle version du site est publiée, on recharge une fois pour l'afficher tout de suite.
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl && !reloaded) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => reg.update()).catch((e) => console.warn('[sw]', e.message));
   }
 }
 window.addEventListener('error', (e) => console.error('[global]', e.message));

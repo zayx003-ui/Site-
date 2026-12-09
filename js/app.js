@@ -9,11 +9,13 @@ import { renderNotes, openResource, filterUE } from './grades.js';
 import { renderStats } from './statistics.js';
 import { renderSimulator, simFor } from './simulator.js';
 import { renderSettings } from './settings.js';
+import { renderRevisions } from './revisions.js';
+import { installSfx } from './extras.js';
 import { openSearch } from './search.js';
 import { exportGradesCSV, printReport } from './exports.js';
 import { btn } from './components.js';
 
-const PAGES = { dashboard: renderDashboard, planning: renderPlanning, notes: renderNotes, stats: renderStats, sim: renderSimulator, settings: renderSettings };
+const PAGES = { dashboard: renderDashboard, planning: renderPlanning, notes: renderNotes, stats: renderStats, sim: renderSimulator, revisions: renderRevisions, settings: renderSettings };
 let cleanup = null, refreshing = false;
 
 /* ───────── Navigation ───────── */
@@ -72,6 +74,7 @@ function render() {
   const y = window.scrollY;
   const view = state.view;
   host.dataset.view = view;
+  document.documentElement.dataset.view = view;
   try {
     const ret = PAGES[view](host, ctx);
     if (typeof ret === 'function') cleanup = ret;
@@ -143,8 +146,8 @@ function buildShell() {
   updateThemeIcon();
 }
 function updateNav() {
-  document.querySelectorAll('[data-view]').forEach((a) => { const on_ = a.dataset.view === state.view; a.classList.toggle('on', on_); if (on_) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  const more = $('#tab-more'); if (more) more.classList.toggle('on', state.view === 'stats' || state.view === 'settings');
+  document.querySelectorAll('.nav-item[data-view], .tab[data-view]').forEach((a) => { const on_ = a.dataset.view === state.view; a.classList.toggle('on', on_); if (on_) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const more = $('#tab-more'); if (more) more.classList.toggle('on', state.view === 'stats' || state.view === 'revisions' || state.view === 'settings');
   updateThemeIcon();
 }
 function isDark() { const t = state.prefs.theme; return t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); }
@@ -160,7 +163,7 @@ function openMore() {
   const row = (ic, label, fn) => h('button', { type: 'button', class: 'more-item', onclick: () => { api.close(); fn(); } }, icon(ic, 20), h('span', null, label), icon('chevR', 16));
   const api = openModal({
     title: 'Plus', content: h('div', { class: 'more-list' },
-      row('chart', 'Statistiques', () => go('stats')), row('search', 'Rechercher', () => openSearchDialog()), row('refresh', 'Actualiser les données', () => doRefresh()),
+      row('chart', 'Statistiques', () => go('stats')), row('book', 'Révisions (anciens partiels)', () => go('revisions')), row('search', 'Rechercher', () => openSearchDialog()), row('refresh', 'Actualiser les données', () => doRefresh()),
       row('download', 'Exporter mes notes (CSV)', exportGradesCSV), row('print', 'Imprimer le relevé (PDF)', printReport), row('sliders', 'Paramètres', () => go('settings'))),
   });
 }
@@ -219,4 +222,5 @@ function boot() {
 }
 window.addEventListener('error', (e) => console.error('[global]', e.message));
 window.addEventListener('unhandledrejection', (e) => console.error('[promise]', e.reason));
+installSfx();
 boot();

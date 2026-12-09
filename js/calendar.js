@@ -11,6 +11,7 @@ import {
   card, emptyState, errorState, eventCard, typeBadge, segmented, pageHead, btn, iconBtn, evTime, evDuration,
   eventStatus, countdown, eventMeta, dataNote,
 } from './components.js';
+import { gapBetween, gapPill } from './extras.js';
 
 /* ───────── Sélecteurs partagés ───────── */
 export const isCourse = (ev) => ev.type === 'CM' || ev.type === 'TD' || ev.type === 'TP' || ev.type === 'EX' || ev.type === 'AUTO';
@@ -134,17 +135,17 @@ function toolbar() {
   const v = effectiveView();
   const step = (dir) => {
     if (v === 'week') cs.date = addDays(cs.date, 7 * dir);
-    else if (v === 'day') cs.date = addDays(cs.date, dir);
+    else if (v === 'day' || v === 'story') cs.date = addDays(cs.date, dir);
     else if (v === 'month') cs.date = addMonths(cs.date, dir);
     else cs.date = addDays(cs.date, 14 * dir);
     cs.listMax = 40; rerender();
   };
   let label;
   if (v === 'week') { const a = weekStart(cs.date), b = addDays(a, 6); label = `${fmtDate(a, { day: 'numeric', month: 'short' })} – ${fmtDate(b, { day: 'numeric', month: 'short', year: 'numeric' })}`; }
-  else if (v === 'day') label = cap(fmtDate(cs.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+  else if (v === 'day' || v === 'story') label = cap(fmtDate(cs.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
   else if (v === 'month') label = cap(fmtDate(cs.date, { month: 'long', year: 'numeric' }));
   else label = `À partir du ${fmtDate(cs.date, { day: 'numeric', month: 'long' })}`;
-  const views = [{ value: 'week', label: 'Semaine' }, { value: 'day', label: 'Jour' }, { value: 'list', label: 'Liste' }, { value: 'month', label: 'Mois' }]
+  const views = [{ value: 'story', label: 'Ma journée' }, { value: 'week', label: 'Semaine' }, { value: 'day', label: 'Jour' }, { value: 'list', label: 'Liste' }, { value: 'month', label: 'Mois' }]
     .filter((o) => !(isMobile() && o.value === 'week'));
   const dateInput = h('input', { type: 'date', class: 'input date-in', value: cs.date, 'aria-label': 'Aller à une date', onchange: (e) => { if (e.target.value) { cs.date = e.target.value; rerender(); } } });
   return h('div', { class: 'cal-bar' },
@@ -312,13 +313,47 @@ function dataBanner() {
   return w.length ? dataNote(`${w.length} remarque${w.length > 1 ? 's' : ''} sur le fichier d’emploi du temps : ${w.slice(0, 2).join(' ')}`, 'warn') : null;
 }
 
+
+/* ───────── Vue « Ma journée » : une grande carte par cours, avec les pauses ───────── */
+function storyView(list) {
+  const ws = weekStart(cs.date), today = todayKey(), now = getNow();
+  const strip = h('div', { class: 'daystrip', role: 'tablist', 'aria-label': 'Jours de la semaine' },
+    Array.from({ length: 7 }, (_, i) => addDays(ws, i)).map((d) => {
+      const n = eventsOn(d, list).filter((e) => e.type !== 'OFF').length;
+      return h('button', { type: 'button', role: 'tab', 'aria-selected': String(d === cs.date), class: (d === cs.date ? 'on ' : '') + (d === today ? 'today' : ''), onclick: () => { cs.date = d; rerender(); }, 'aria-label': `${dayLabel(d)}${n ? ', ' + plural(n, 'événement') : ', rien de prévu'}` },
+        h('span', null, cap(fmtDate(d, { weekday: 'short' }))), h('b', { class: 'num' }, fmtDate(d, { day: 'numeric' })), h('i', { class: n ? 'dot' : '' }));
+    }));
+  const evs = eventsOn(cs.date, list).filter((e) => e.type !== 'OFF');
+  if (!evs.length) return h('div', null, strip, emptyState({ ic: 'sun', title: 'Journée libre', text: filtersActive() ? 'Aucun événement ne correspond à tes filtres.' : 'Aucun cours ce jour-là.' }));
+  const first = evs[0], last = evs[evs.length - 1];
+  const total = evs.reduce((a, e) => a + (e.endMin - e.startMin), 0);
+  const items = [];
+  evs.forEach((e, k) => {
+    const gp = k ? gapBetween(evs[k - 1], e) : 0;
+    if (gp) items.push(h('li', { class: 'story-gap' }, gapPill(gp)));
+    const st = eventStatus(e, now), m = TYPE_META[e.type] || TYPE_META.OTHER;
+    const prog = st === 'now' ? Math.round(((now - e.start) / (e.end - e.start)) * 100) : null;
+    items.push(h('li', { class: `story-card t-${m.cls} st-${st}` },
+      h('button', { type: 'button', class: 'story-btn', onclick: () => openEvent(e, { goNotes: goNotesFn }), 'aria-label': `${e.name}, ${fmtTime(e.startMin)} à ${fmtTime(e.endMin)}${e.room ? ', salle ' + e.room : ''}` },
+        h('span', { class: 'story-time num' }, fmtTime(e.startMin), h('small', null, '→ ' + fmtTime(e.endMin === 1440 ? 0 : e.endMin))),
+        h('span', { class: 'story-type' }, typeBadge(e.type), e.code ? h('span', { class: 'code' }, e.code) : null),
+        h('strong', { class: 'story-name' }, e.name),
+        h('span', { class: 'story-meta' }, e.room ? h('span', null, icon('door', 15), e.room) : null, e.teachers?.length ? h('span', null, icon('user', 15), e.teachers.join(', ')) : null, h('span', null, icon('clock', 15), fmtDur(e.endMin - e.startMin))),
+        h('span', { class: 'story-when' }, st === 'now' ? 'En cours' : st === 'past' ? 'Terminé' : countdown(e.start, now)),
+        prog != null ? h('span', { class: 'story-prog', role: 'progressbar', 'aria-valuenow': prog, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': 'Avancement' }, h('i', { style: { width: prog + '%' } })) : null)));
+  });
+  return h('div', null, strip,
+    h('p', { class: 'story-sum' }, `${plural(evs.length, 'séance')} · de ${fmtTime(first.startMin)} à ${fmtTime(last.endMin)} · ${fmtDur(total)} de cours`),
+    h('ol', { class: 'story' }, items));
+}
+
 function draw() {
   const host = root.querySelector('.cal-content');
   if (!host) return;
   clear(host);
   const all = calEvents(), list = all.filter(matches);
   const v = effectiveView();
-  const content = v === 'week' ? weekView(list) : v === 'day' ? dayView(list) : v === 'list' ? listView(list) : monthView(list);
+  const content = v === 'story' ? storyView(list) : v === 'week' ? weekView(list) : v === 'day' ? dayView(list) : v === 'list' ? listView(list) : monthView(list);
   host.appendChild(content);
   const bar = root.querySelector('.cal-filters-host');
   if (bar) { clear(bar); bar.appendChild(filterBar(all.length, list.length)); }

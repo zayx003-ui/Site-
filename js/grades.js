@@ -8,6 +8,8 @@ import { fmtNum, fmtDate, fmtDateShort, cap, norm, plural, todayKey, fmtDateTime
 import { card, emptyState, errorState, gradeChip, pageHead, segmented, statCard, ueVar, dataNote, btn, iconBtn, badge } from './components.js';
 import { gauge, hbars, rangeRow, rangeLegend, histogramChart, lineChart, progressMatrix } from './charts.js';
 import { upcomingExams } from './calendar.js';
+import { isFresh, newBadge, rankBadge, canGlyph, computeFresh } from './extras.js';
+import { printReport } from './exports.js';
 
 const ns = { q: '', ue: '', filter: 'all', sort: 'code', open: new Set(), chart: 'all' };
 let ctx = {};
@@ -22,7 +24,7 @@ export function ueTags(res) {
 export function lastGradeRow(x, { showPromo = true, onClick } = {}) {
   const { res, ev } = x;
   return h('button', { type: 'button', class: 'lg-row', onclick: onClick },
-    h('span', { class: 'lg-main' }, h('strong', null, `${res.code}`, h('span', { class: 'lg-name' }, ` ${res.name}`)), h('span', { class: 'lg-ev' }, ev.name, ev.date ? ` · ${fmtDate(ev.date, { day: 'numeric', month: 'short' })}` : '')),
+    h('span', { class: 'lg-main' }, h('strong', null, isFresh(res, ev) ? newBadge() : null, `${res.code}`, h('span', { class: 'lg-name' }, ` ${res.name}`)), h('span', { class: 'lg-ev' }, ev.name, ev.date ? ` · ${fmtDate(ev.date, { day: 'numeric', month: 'short' })}` : '')),
     h('span', { class: 'lg-score' }, gradeChip(ev.v), showPromo && ev.hasPromo ? h('span', { class: 'lg-promo' }, 'Promo ', h('b', { class: 'num' }, fmtNum(ev.promo))) : null),
     gauge(ev.v, { size: 'sm', label: `${res.code} ${ev.name}` }));
 }
@@ -49,8 +51,7 @@ function ueCards(m) {
       onclick: () => { ns.ue = on_ ? '' : u.ue; redraw(); document.getElementById('res-list')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); },
       'aria-label': `${u.ue}, moyenne provisoire ${u.avg == null ? 'aucune' : fmtNum(u.avg)} sur 20. Filtrer les ressources.` },
       h('span', { class: 'ue-name' }, u.ue),
-      h('span', { class: 'ue-avg num' }, u.avg == null ? '–' : fmtNum(u.avg), h('small', null, '/20')),
-      gauge(u.avg, { label: u.ue }),
+      canGlyph(u, { size: 'can-sm' }),
       h('span', { class: 'ue-state' }, u.avg == null ? 'Pas encore de note' : u.avg >= 10 ? 'Au-dessus de la moyenne' : 'Sous la moyenne : à surveiller'),
       h('span', { class: 'ue-cov' }, u.nRes ? `${u.nResGraded}/${u.nRes} ressources notées · ${Math.round(u.coverage * 100)} % des coefficients` : 'Aucune ressource trouvée'));
   }));
@@ -104,7 +105,7 @@ function evalRows(res) {
         else status = 'Note non publiée';
       }
       return h('div', { class: 'eval-row' + (e.v == null ? ' pending' : '') },
-        h('span', { class: 'ev-name' }, e.name, e.date && e.v != null ? h('small', null, fmtDate(e.date, { day: 'numeric', month: 'short', year: 'numeric' })) : null, e.invalid ? h('small', { class: 'warn' }, e.invalid) : null),
+        h('span', { class: 'ev-name' }, e.name, e.v != null && isFresh(res, e) ? newBadge() : null, e.v != null && showPromo ? rankBadge(e) : null, e.date && e.v != null ? h('small', null, fmtDate(e.date, { day: 'numeric', month: 'short', year: 'numeric' })) : null, e.invalid ? h('small', { class: 'warn' }, e.invalid) : null),
         h('span', { class: 'ev-w num' }, e.w ? `${fmtNum(e.w, e.w % 1 ? 1 : 0)} %` : '–'),
         h('span', { class: 'ev-v' }, e.v != null ? gradeChip(e.v) : h('span', { class: 'status-txt' }, status)),
         showPromo ? h('span', { class: 'ev-p num' }, e.hasPromo ? [h('b', null, fmtNum(e.best)), ' · ', h('b', null, fmtNum(e.worst)), ' · ', h('b', null, fmtNum(e.promo))] : h('span', { class: 'muted' }, '–')) : null);
@@ -175,11 +176,12 @@ function redraw({ keep, focus } = {}) {
 export function renderNotes(el, c) {
   host = el; ctx = c || ctx;
   clear(host);
-  host.appendChild(pageHead('Notes', `${APP.semester} · ${APP.formation}`));
+  host.appendChild(pageHead('Notes', `${APP.semester} · ${APP.formation}`, state.grades.status === 'ok' ? btn('Bilan PDF', { ic: 'print', onClick: () => printReport() }) : null));
   const g = state.grades;
   if (g.status === 'loading' || g.status === 'idle') { host.appendChild(h('div', { class: 'skel-block', 'aria-busy': 'true' }, h('div', { class: 'skel tall' }), h('div', { class: 'skel tall' }), h('div', { class: 'skel tall' }))); return; }
   if (g.status === 'error') { host.appendChild(card(null, errorState(g.error, { retry: ctx.onRetry, what: 'Notes', extra: ctx.keyForm ? ctx.keyForm() : null }))); return; }
   const m = model = g.model;
+  computeFresh(m);
   if (g.stale) host.appendChild(dataNote('Connexion indisponible : affichage de la dernière copie enregistrée des notes.', 'warn'));
   const w = g.data.warnings || [];
   if (w.length) host.appendChild(h('details', { class: 'note note-warn warns' }, h('summary', null, icon('alert', 16), `${plural(w.length, 'remarque')} sur les données`), h('ul', null, w.map((x) => h('li', null, x)))));

@@ -19,9 +19,9 @@ export const ACCENTS = {
 };
 export const DEFAULT_PREFS = {
   theme: 'auto', start: 'dashboard', calView: 'week', timeFormat: '24', secondary: 'show',
-  density: 'comfortable', accent: 'peche', showPromo: true, showTT: false, offline: false, semStart: '', name: '', look2: 0,
+  density: 'comfortable', accent: 'peche', showPromo: true, showTT: false, offline: false, semStart: '', name: '', look2: 0, sound: false,
 };
-export const VIEWS = ['dashboard', 'planning', 'notes', 'stats', 'sim', 'settings'];
+export const VIEWS = ['dashboard', 'planning', 'notes', 'stats', 'sim', 'revisions', 'settings'];
 
 export const state = {
   key: '',

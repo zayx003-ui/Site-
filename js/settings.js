@@ -35,6 +35,7 @@ export function renderSettings(host, ctx) {
   host.appendChild(card('Apparence', h('div', { class: 'setlist' },
     row('Thème', 'Clair, sombre, ou selon ton appareil.', segmented([{ value: 'light', label: 'Clair', icon: 'sun' }, { value: 'dark', label: 'Sombre', icon: 'moon' }, { value: 'auto', label: 'Auto' }], p.theme, set('theme'), 'Thème')),
     row('Couleur d’accent', 'Les couleurs des types de cours et des résultats ne changent pas.', h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Couleur d’accent' }, Object.entries(ACCENTS).map(([id, a]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(p.accent === id), class: 'sw' + (p.accent === id ? ' on' : ''), style: { '--sw': a.light }, title: a.name, 'aria-label': a.name, onclick: () => setPref('accent', id) }, p.accent === id ? icon('check', 16) : null)))),
+    toggle('Sons discrets', 'Petit « pschitt » de canette quand tu cliques sur les canettes, le menu et les boutons principaux.', p.sound, set('sound'), 'sw-sound'),
     row('Densité', 'Espacement des listes et des cartes.', segmented([{ value: 'comfortable', label: 'Confortable' }, { value: 'compact', label: 'Compacte' }], p.density, set('density'), 'Densité')),
   ), { ic: 'sun' }));
 
@@ -45,7 +46,7 @@ export function renderSettings(host, ctx) {
   host.appendChild(card('Affichage', h('div', { class: 'setlist' },
     row('Prénom', 'Affiché dans le message d’accueil.', nameIn),
     row('Section au démarrage', null, select('start', VIEWS.filter((v) => v !== 'settings').map((v) => [v, VIEW_META[v].label]), 'Section au démarrage')),
-    row('Vue par défaut du planning', 'Sur téléphone, la vue Semaine devient la vue Jour.', select('calView', [['week', 'Semaine'], ['day', 'Jour'], ['list', 'Liste'], ['month', 'Mois']], 'Vue du planning')),
+    row('Vue par défaut du planning', 'Sur téléphone, la vue Semaine devient la vue Jour.', select('calView', [['story', 'Ma journée'], ['week', 'Semaine'], ['day', 'Jour'], ['list', 'Liste'], ['month', 'Mois']], 'Vue du planning')),
     row('Format de l’heure', null, segmented([{ value: '24', label: '14:30' }, { value: 'fr', label: '14 h 30' }], p.timeFormat, set('timeFormat'), 'Format de l’heure')),
     row('Informations secondaires', 'Enseignants et détails complémentaires.', segmented([{ value: 'show', label: 'Afficher' }, { value: 'hide', label: 'Masquer' }], p.secondary, set('secondary'), 'Informations secondaires')),
     toggle('Comparaison avec la promotion', 'Meilleure, pire et moyenne de la promotion dans les notes et les statistiques.', p.showPromo, set('showPromo'), 'sw-promo'),

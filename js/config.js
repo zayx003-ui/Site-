@@ -24,5 +24,6 @@ export const VIEW_META = {
   notes: { label: 'Notes', short: 'Notes', icon: 'award' },
   stats: { label: 'Statistiques', short: 'Stats', icon: 'chart' },
   sim: { label: 'Simulateur', short: 'Simulateur', icon: 'calc' },
+  revisions: { label: 'Révisions', short: 'Révisions', icon: 'book' },
   settings: { label: 'Paramètres', short: 'Réglages', icon: 'sliders' },
 };

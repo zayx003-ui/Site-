@@ -3,12 +3,13 @@ import { h, icon, clear, toast } from './dom.js';
 import { state, setGoal } from './state.js';
 import { APP } from './config.js';
 import { UE_LIST } from './coefficients.js';
-import { needed, simulate, scenarioSet, withUniform, neededForUE, parseNum, resourceStats, EPS } from './math.js';
+import { needed, simulate, scenarioSet, withUniform, neededForUE, parseNum, resourceStats, ueStats, generalStats, EPS } from './math.js';
+import { canGlyph } from './extras.js';
 import { fmtNum, fmtSigned, plural } from './util.js';
 import { card, emptyState, errorState, pageHead, segmented, btn, gradeChip, dataNote, ueVar } from './components.js';
 import { gauge, bigScore } from './charts.js';
 
-const sim = { mode: 'res', res: '', ue: 'UE 3.1', target: 10, hyp: {} };
+const sim = { mode: 'res', res: '', ue: 'UE 3.1', target: 10, hyp: {}, all: {} };
 const TARGETS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
 export function simFor(code) { sim.mode = 'res'; sim.res = code; }
 let host, ctx;
@@ -146,7 +147,51 @@ function fillUE(out, m, u) {
       body.appendChild(dataNote('Calcul exact si tu obtiens la même note sur toutes les évaluations restantes de l’UE, et si les coefficients et pondérations sont ceux de la feuille.'));
     }
   }
+  const saved = state.goals[u.ue];
+  if (Number.isFinite(sim.target) && sim.target >= 0 && sim.target <= 20) body.appendChild(h('div', { class: 'sim-actions' },
+    btn(saved === sim.target ? 'Objectif d’UE enregistré' : 'Enregistrer comme objectif de l’UE', { ic: 'flag', kind: saved === sim.target ? '' : 'primary', onClick: () => { setGoal(u.ue, sim.target); toast(`Objectif ${fmtNum(sim.target, sim.target % 1 ? 1 : 0)}/20 enregistré pour ${u.ue}.`, 'ok'); redraw(); } }),
+    saved != null ? btn('Retirer', { onClick: () => { setGoal(u.ue, null); redraw(); } }) : null));
   out.appendChild(card('3. Résultat', body, { ic: 'trend' }));
+}
+
+/* ───────── Mode « Et si… » : notes imaginaires partout, toutes les moyennes en direct ───────── */
+function simulatedModel(m) {
+  const resources = m.resources.map((r) => {
+    const hy = sim.all[r.code] || {};
+    const evals = r.evals.map((e, i) => (e.v == null && hy[i] != null ? { ...e, v: hy[i] } : e));
+    return { ...r, evals, stats: resourceStats(evals) };
+  });
+  return { resources, ues: m.ues.map((u) => ({ ...u, ...ueStats(resources, u.ue) })), general: generalStats(resources) };
+}
+function whatIfMode(m) {
+  const shelf = h('div', { class: 'whatif-shelf', role: 'status', 'aria-live': 'polite' });
+  const draw = () => {
+    const s = simulatedModel(m);
+    clear(shelf);
+    const n = Object.values(sim.all).reduce((a, o) => a + Object.keys(o).length, 0);
+    const g0 = m.general.avg, g1 = s.general.avg;
+    shelf.append(
+      h('div', { class: 'whatif-gen' }, h('span', { class: 'mini-k' }, n ? 'Moyenne générale simulée' : 'Moyenne générale actuelle'), bigScore(g1),
+        n && g0 != null && g1 != null ? h('span', { class: 'delta ' + (g1 >= g0 ? 'ok' : 'warn') }, `${fmtSigned(g1 - g0)} vs aujourd’hui`) : h('span', { class: 'muted small' }, 'Tape des notes imaginaires ci-dessous.')),
+      h('div', { class: 'shelf whatif-cans' }, s.ues.map((u, k) => {
+        const d = u.avg != null && m.ues[k].avg != null ? u.avg - m.ues[k].avg : null;
+        return h('div', { class: 'whatif-can' }, canGlyph(u), h('span', { class: 'delta small ' + (d != null && d >= 0 ? 'ok' : 'warn') }, n && d != null && Math.abs(d) > 0.004 ? fmtSigned(d) : '\u00a0'));
+      })));
+  };
+  const groups = m.resources.filter((r) => r.evals.some((e) => e.v == null)).map((r) => {
+    const hy = sim.all[r.code] || (sim.all[r.code] = {});
+    return h('fieldset', { class: 'whatif-res' }, h('legend', null, h('b', null, r.code), ' ', r.name),
+      r.evals.map((e, i) => {
+        if (e.v != null) return null;
+        const inp = h('input', { type: 'text', inputmode: 'decimal', class: 'input hyp-in', placeholder: '—', value: hy[i] != null ? String(hy[i]).replace('.', ',') : '', 'aria-label': `Note imaginaire pour ${r.code} ${e.name}` });
+        inp.addEventListener('input', () => { const v = parseNum(inp.value); if (v == null || v < 0 || v > 20) { delete hy[i]; inp.classList.toggle('bad', inp.value.trim() !== ''); } else { hy[i] = v; inp.classList.remove('bad'); } draw(); });
+        return h('label', { class: 'whatif-ev' }, h('span', null, e.name, h('small', null, ` ${fmtNum(e.w, e.w % 1 ? 1 : 0)} %`)), inp);
+      }));
+  });
+  draw();
+  return h('div', { class: 'whatif' },
+    card('Et si j’avais…', h('div', null, shelf, h('div', { class: 'sim-actions' }, btn('Tout effacer', { ic: 'trash', onClick: () => { sim.all = {}; redraw(); } }))), { icon: 'sparkle', sub: 'Les canettes et la moyenne générale se recalculent à chaque note tapée. Rien n’est enregistré.' }),
+    card('Les évaluations à venir', h('div', { class: 'whatif-grid' }, groups), { icon: 'book', sub: 'Laisse vide ce que tu ne veux pas simuler.' }));
 }
 
 function goalsCard(m) {
@@ -170,8 +215,8 @@ export function renderSimulator(el, c) {
   if (g.status === 'loading' || g.status === 'idle') { host.appendChild(h('div', { class: 'skel-block', 'aria-busy': 'true' }, h('div', { class: 'skel tall' }), h('div', { class: 'skel tall' }))); return; }
   if (g.status === 'error') { host.appendChild(card(null, errorState(g.error, { retry: ctx.onRetry, what: 'Simulateur', extra: ctx.keyForm ? ctx.keyForm() : null }))); return; }
   const m = g.model;
-  host.appendChild(segmented([{ value: 'res', label: 'Par ressource', icon: 'book' }, { value: 'ue', label: 'Par UE', icon: 'layers' }], sim.mode, (v) => { sim.mode = v; redraw(); }, 'Mode de simulation'));
-  host.appendChild(sim.mode === 'res' ? resourceMode(m) : ueMode(m));
+  host.appendChild(segmented([{ value: 'res', label: 'Par ressource', icon: 'book' }, { value: 'ue', label: 'Par UE', icon: 'layers' }, { value: 'whatif', label: 'Et si… (tout)', icon: 'sparkle' }], sim.mode, (v) => { sim.mode = v; redraw(); }, 'Mode de simulation'));
+  host.appendChild(sim.mode === 'res' ? resourceMode(m) : sim.mode === 'ue' ? ueMode(m) : whatIfMode(m));
   const gc = goalsCard(m); if (gc) host.appendChild(gc);
   host.appendChild(dataNote('Les simulations sont des estimations fondées sur les notes et pondérations de la feuille. Les moyennes officielles sont calculées par l’IUT.'));
 }

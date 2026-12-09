@@ -208,14 +208,14 @@ const load = async (page, v = 'dashboard', hash = '#TESTKEY') => { await page.go
 {
   const { page, errors } = await newPage(browser);
   await load(page, 'settings');
-  await page.click('.seg button:has-text("Sombre")'); await page.waitForTimeout(200);
+  await page.click('.seg button:has-text("Sombre")'); await page.waitForTimeout(600);
   check('paramètres : thème sombre appliqué', await page.evaluate(() => document.documentElement.dataset.theme === 'dark'));
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  check('thème sombre : fond #150E2B', bg === 'rgb(21, 14, 43)', bg);
+  check('thème sombre : fond de la page Réglages #18112E', bg === 'rgb(24, 17, 46)', bg);
   await page.reload(); await page.waitForSelector('#main > *:not(.boot)');
   check('paramètres : thème conservé après rechargement', await page.evaluate(() => document.documentElement.dataset.theme === 'dark'));
-  await page.click('.seg button:has-text("Clair")'); await page.waitForTimeout(200);
-  check('thème clair : fond #FFF6EC', await page.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(255, 246, 236)');
+  await page.click('.seg button:has-text("Clair")'); await page.waitForTimeout(600);
+  check('thème clair : fond de la page Réglages #F4EFFF', await page.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(244, 239, 255)');
   await page.click('.sw[aria-label="Indigo"]'); await page.waitForTimeout(200);
   check('paramètres : couleur d’accent', await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent-l').trim() === '#4C4FC4'));
   await page.fill('input[aria-label="Prénom affiché dans l’accueil"]', 'Léa'); await page.keyboard.press('Tab'); await page.waitForTimeout(200);

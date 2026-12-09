@@ -11,7 +11,7 @@ import { gauge, progressMatrix } from './charts.js';
 import { semesterProgress } from './statistics.js';
 import { printReport } from './exports.js';
 import { heroFx, SEASON_STICKER, mascot, progressCard, dangerCard, shareCard } from './extras2.js';
-import { isCosmos, cosmosIntro, cosmosSay, cosmosEye, stopCosmosSound } from './cosmos.js';
+import { isCosmos, cosmosIntro, cosmosSay, stopCosmosSound } from './cosmos.js';
 import { canGlyph, computeFresh, isFresh, newBadge, celebrate, examCard, goalsUECard, gapBetween, gapPill } from './extras.js';
 
 function greeting() {
@@ -203,7 +203,6 @@ export function renderDashboard(host, ctx) {
   if (cosmos) {
     host.appendChild(cosmosIntro(ctx));
     host.appendChild(cosmosSay(ctx));
-    host.appendChild(cosmosEye());
     host.appendChild(h('div', { class: 'cx-board' }, h('p', { class: 'cx-label' }, 'tableau de bord'), h('h2', { class: 'cx-board-t' }, 'aujourd’hui.')));
   } else host.appendChild(hero(ctx));
   const mq = marquee(ctx); if (mq) host.appendChild(mq);

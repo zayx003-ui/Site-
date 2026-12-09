@@ -128,23 +128,11 @@ export function mascot(m) {
       md === 'sleep' ? sv('text', { x: 66, y: 12, class: 'm-z' }, 'z') : null));
 }
 
-/* ───────── Saison et fond animé ───────── */
-export function season() {
-  const d = todayKey(), md = d.slice(5);
-  if (state.cal.status === 'ok') {
-    const ex = upcomingExams(getNow())[0];
-    if (ex && ex.start - getNow() < 5 * 864e5) return 'partiels';
-    const off = eventsOn(d).some((e) => e.type === 'OFF');
-    if (off) return 'vacances';
-  }
-  if (md >= '12-01' && md <= '12-31') return 'noel';
-  if (md >= '10-25' && md <= '10-31') return 'halloween';
-  return '';
-}
+/* ───────── Fond animé de l’accueil (style Canette) ───────── */
 export function heroFx() {
   let fx = state.prefs.fx || 'auto';
-  const s = season();
-  if (fx === 'auto') fx = s === 'noel' ? 'neige' : 'bulles';
+  const s = '';
+  if (fx === 'auto' || fx === 'neige') fx = 'bulles';
   if (fx === 'aucun' || reduced()) return { fx, node: null, season: s };
   const n = fx === 'confettis' ? 22 : 16;
   const node = h('div', { class: `fizz fx-${fx}`, 'aria-hidden': 'true' }, Array.from({ length: n }, (_, i) => h('i', { style: { '--x': ((i * 37) % 100) + '%', '--s': (6 + (i * 7) % 16) + 'px', '--t': (6 + (i * 5) % 9) + 's', '--dl': (-(i * 1.3)) + 's', '--r': ((i * 47) % 360) + 'deg', '--c': ['#FF4F9A', '#FFCF3D', '#2BC48A', '#4C86FF', '#9B6BFF', '#fff'][i % 6] } })));

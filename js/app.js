@@ -5,6 +5,7 @@ import { store, fmtDateTimeMs, fmtHM, getNow, fmtDate, todayKey, cap } from './u
 import { APP, VIEW_META } from './config.js';
 import { renderDashboard } from './dashboard.js';
 import { renderPlanning, openEvent, jumpToDay, resetPlanning, setPlanningSearch } from './calendar.js';
+import { ensureSpace } from './cosmos.js';
 import { renderNotes, openResource, filterUE } from './grades.js';
 import { renderStats } from './statistics.js';
 import { renderSimulator, simFor } from './simulator.js';
@@ -77,6 +78,7 @@ function render() {
   host.dataset.view = view;
   document.documentElement.dataset.view = view;
   document.documentElement.classList.toggle('is-widget', view === 'widget');
+  ensureSpace();
   try {
     const ret = PAGES[view](host, ctx);
     if (typeof ret === 'function') cleanup = ret;

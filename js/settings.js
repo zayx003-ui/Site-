@@ -33,10 +33,10 @@ export function renderSettings(host, ctx) {
   const select = (k, opts, label) => h('select', { class: 'input', 'aria-label': label, onchange: (e) => setPref(k, e.target.value) }, opts.map(([v, l]) => h('option', { value: v, selected: v === p[k] ? '' : null }, l)));
 
   host.appendChild(card('Apparence', h('div', { class: 'setlist' },
-    row('Style', 'Cosmos : noir et blanc, accueil immersif avec un trou noir. Canette : couleurs pop.', segmented([{ value: 'cosmos', label: 'Cosmos' }, { value: 'canette', label: 'Canette' }], p.look === 'canette' ? 'canette' : 'cosmos', set('look'), 'Style')),
+    row('Style', 'Cosmos : noir et blanc dans l’espace, canettes en apesanteur. Canette : couleurs pop.', segmented([{ value: 'cosmos', label: 'Cosmos' }, { value: 'canette', label: 'Canette' }], p.look === 'canette' ? 'canette' : 'cosmos', set('look'), 'Style')),
     p.look === 'canette' ? row('Thème', 'Clair, sombre, ou selon ton appareil.', segmented([{ value: 'light', label: 'Clair', icon: 'sun' }, { value: 'dark', label: 'Sombre', icon: 'moon' }, { value: 'auto', label: 'Auto' }], p.theme, set('theme'), 'Thème')) : null,
     row('Couleur d’accent', 'Les couleurs des types de cours et des résultats ne changent pas.', h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Couleur d’accent' }, Object.entries(ACCENTS).map(([id, a]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(p.accent === id), class: 'sw' + (p.accent === id ? ' on' : ''), style: { '--sw': a.light }, title: a.name, 'aria-label': a.name, onclick: () => setPref('accent', id) }, p.accent === id ? icon('check', 16) : null)))),
-    row('Fond animé de l’accueil', 'Auto : neige en décembre, bulles le reste de l’année.', select('fx', [['auto', 'Auto (saison)'], ['bulles', 'Bulles'], ['confettis', 'Confettis'], ['neige', 'Neige'], ['aucun', 'Aucun']], 'Fond animé')),
+    p.look === 'canette' ? row('Fond animé de l’accueil', 'Petites bulles ou confettis derrière l’accueil.', select('fx', [['auto', 'Bulles'], ['confettis', 'Confettis'], ['aucun', 'Aucun']], 'Fond animé')) : null,
     toggle('Sons discrets', 'Petit « pschitt » de canette quand tu cliques sur les canettes, le menu et les boutons principaux.', p.sound, set('sound'), 'sw-sound'),
     row('Densité', 'Espacement des listes et des cartes.', segmented([{ value: 'comfortable', label: 'Confortable' }, { value: 'compact', label: 'Compacte' }], p.density, set('density'), 'Densité')),
   ), { ic: 'sun' }));

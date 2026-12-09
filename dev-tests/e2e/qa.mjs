@@ -12,7 +12,7 @@ const load = async (page, v = 'dashboard', hash = '#TESTKEY') => { await page.go
   const { page, errors } = await newPage(browser);
   await load(page);
   check('dashboard : 8 cartes de synthèse', (await page.$$('.stat')).length === 8);
-  check('dashboard : salutation « Bonjour »', /Bonjour/.test(await txt(page, '.welcome h1')));
+  check('dashboard : salutation « Bonjour »', /Bonjour/.test(await txt(page, '.hero-title')));
   check('dashboard : prochain examen R3.08', /R3\.08/.test(await txt(page, '.stat-grid')));
   check('dashboard : timeline avec ligne « Maintenant »', !!(await page.$('.tl-now')));
   check('dashboard : 5 dernières notes', (await page.$$('.lg-row')).length === 5);
@@ -211,16 +211,16 @@ const load = async (page, v = 'dashboard', hash = '#TESTKEY') => { await page.go
   await page.click('.seg button:has-text("Sombre")'); await page.waitForTimeout(200);
   check('paramètres : thème sombre appliqué', await page.evaluate(() => document.documentElement.dataset.theme === 'dark'));
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  check('thème sombre : fond #0B1220', bg === 'rgb(11, 18, 32)', bg);
+  check('thème sombre : fond #150E2B', bg === 'rgb(21, 14, 43)', bg);
   await page.reload(); await page.waitForSelector('#main > *:not(.boot)');
   check('paramètres : thème conservé après rechargement', await page.evaluate(() => document.documentElement.dataset.theme === 'dark'));
   await page.click('.seg button:has-text("Clair")'); await page.waitForTimeout(200);
-  check('thème clair : fond #F6F8FB', await page.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(246, 248, 251)');
+  check('thème clair : fond #FFF6EC', await page.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(255, 246, 236)');
   await page.click('.sw[aria-label="Indigo"]'); await page.waitForTimeout(200);
   check('paramètres : couleur d’accent', await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent-l').trim() === '#4C4FC4'));
   await page.fill('input[aria-label="Prénom affiché dans l’accueil"]', 'Léa'); await page.keyboard.press('Tab'); await page.waitForTimeout(200);
   await page.click('.nav-item[data-view=dashboard]'); await page.waitForTimeout(300);
-  check('accueil : prénom dans la salutation', /Léa/.test(await txt(page, '.welcome h1')));
+  check('accueil : prénom dans la salutation', /Léa/.test(await txt(page, '.hero-title')));
   await page.click('.nav-item[data-view=settings]'); await page.waitForTimeout(200);
   await page.click('.switch[aria-labelledby=sw-promo]'); await page.waitForTimeout(200);
   await page.click('.nav-item[data-view=stats]'); await page.waitForTimeout(300);

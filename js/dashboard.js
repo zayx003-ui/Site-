@@ -1,5 +1,5 @@
 // Tableau de bord : vue d'ensemble du jour, de la semaine et des résultats.
-import { h, icon, clear } from './dom.js';
+import { h, s as sv, icon, clear } from './dom.js';
 import { state } from './state.js';
 import { APP, TYPE_META } from './config.js';
 import { needed } from './math.js';
@@ -28,6 +28,67 @@ function welcome(ctx) {
   return h('section', { class: 'welcome' },
     h('div', null, h('p', { class: 'welcome-date' }, cap(fmtDate(t, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))),
       h('h1', null, `${greeting()}${nm ? ' ' + nm : ''} 👋`), line ? h('p', { class: 'welcome-sub' }, line) : null));
+}
+
+
+// ───── Hero immersif : bandeau plein écran + étagère de canettes (une par UE, remplie selon la moyenne) ─────
+function can(u, ctx, i) {
+  const v = u.avg, lvl = v == null ? 0 : Math.max(0, Math.min(1, v / 20));
+  const H = 150, top = 22, bodyH = H - top - 10, liquidY = top + bodyH * (1 - lvl);
+  const id = 'cl' + i;
+  const tone = v == null ? 'none' : v >= 10 ? 'ok' : 'warn';
+  return h('button', { type: 'button', class: `can can-${u.idx} tone-${tone}`, style: { '--d': (i * 0.12) + 's' }, onclick: () => ctx.go('notes'),
+    'aria-label': `${u.ue} : ${v == null ? 'pas encore de note' : fmtNum(v) + ' sur 20'}` },
+    sv('svg', { viewBox: `0 0 80 ${H}`, class: 'can-svg', 'aria-hidden': 'true' },
+      sv('defs', null, sv('clipPath', { id }, sv('rect', { x: 6, y: top, width: 68, height: bodyH, rx: 14 }))),
+      sv('rect', { x: 6, y: top, width: 68, height: bodyH, rx: 14, class: 'can-body' }),
+      sv('g', { 'clip-path': `url(#${id})` },
+        sv('rect', { x: 0, y: liquidY, width: 80, height: H, class: 'can-liquid', style: `--ly:${liquidY}px` }),
+        sv('path', { d: `M-80 ${liquidY} q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 v10 h-160z`, class: 'can-wave' }),
+        [0, 1, 2, 3, 4].map((b) => sv('circle', { cx: 16 + b * 12, cy: H - 14, r: 2 + (b % 3), class: 'can-bubble', style: `--b:${b}` })),
+        sv('line', { x1: 6, x2: 74, y1: top + bodyH / 2, y2: top + bodyH / 2, class: 'can-ten' })),
+      sv('rect', { x: 14, y: 8, width: 52, height: 16, rx: 6, class: 'can-lid' }),
+      sv('rect', { x: 6, y: top, width: 68, height: bodyH, rx: 14, class: 'can-outline' })),
+    h('span', { class: 'can-v num' }, v == null ? '–' : fmtNum(v)),
+    h('span', { class: 'can-n' }, u.ue));
+}
+
+function hero(ctx) {
+  const t = todayKey(), nm = state.prefs.name.trim(), g = state.grades, m = g.status === 'ok' ? g.model : null;
+  const evs = state.cal.status === 'ok' ? eventsOn(t).filter(isCourse) : null;
+  let line = '';
+  if (evs) {
+    const nxt = nextCourse(), rest = evs.filter((e) => e.end > getNow());
+    if (!evs.length) line = nxt ? `Pas de cours aujourd’hui. Prochaine séance : ${nxt.name} ${dayDiff(t, nxt.day) === 1 ? 'demain' : 'le ' + fmtDate(nxt.day, { weekday: 'long', day: 'numeric', month: 'long' })} à ${fmtTime(nxt.startMin)}.` : 'Pas de cours aujourd’hui.';
+    else if (!rest.length) line = `Journée terminée : ${plural(evs.length, 'séance')} aujourd’hui.`;
+    else line = `Tu as ${plural(evs.length, 'séance')} aujourd’hui${rest.length < evs.length ? `, il en reste ${rest.length}` : ''}. ${rest[0].start <= getNow() ? 'En cours : ' + rest[0].name + '.' : 'Prochaine à ' + fmtTime(rest[0].startMin) + ' : ' + rest[0].name + '.'}`;
+  }
+  const gen = m ? m.general.avg : null;
+  const nOk = m ? m.ues.filter((u) => u.avg != null && u.avg >= 10).length : 0, nGr = m ? m.ues.filter((u) => u.avg != null).length : 0;
+  const bubbles = h('div', { class: 'fizz', 'aria-hidden': 'true' }, Array.from({ length: 14 }, (_, i) => h('i', { style: { '--x': ((i * 37) % 100) + '%', '--s': (6 + (i * 7) % 18) + 'px', '--t': (6 + (i * 5) % 9) + 's', '--dl': (-(i * 1.3)) + 's' } })));
+  return h('section', { class: 'hero', 'aria-label': 'Bienvenue' }, bubbles,
+    h('div', { class: 'hero-in' },
+      h('div', { class: 'hero-text' },
+        h('p', { class: 'sticker hero-date' }, cap(fmtDate(t, { weekday: 'long', day: 'numeric', month: 'long' }))),
+        h('h1', { class: 'hero-title' }, `${greeting()}${nm ? ' ' + nm : ''}`, h('span', { class: 'wave-hand', 'aria-hidden': 'true' }, ' 👋')),
+        line ? h('p', { class: 'hero-line' }, line) : null,
+        h('div', { class: 'hero-score' + (gen == null ? '' : gen >= 10 ? ' ok' : ' warn') },
+          h('span', { class: 'hero-score-v num' }, gen == null ? (g.status === 'error' ? '–' : '…') : fmtNum(gen)),
+          h('span', { class: 'hero-score-l' }, h('b', null, '/20'), 'moyenne générale provisoire'),
+          m ? h('button', { type: 'button', class: 'sticker sticker-btn', onclick: () => ctx.go('notes') }, `${nOk}/${nGr || m.ues.length} UE à 10 ou plus`) : null)),
+      m ? h('div', { class: 'shelf', role: 'group', 'aria-label': 'Moyennes provisoires des UE' }, m.ues.map((u, i) => can(u, ctx, i)), h('p', { class: 'shelf-note' }, 'Chaque canette se remplit selon la moyenne de l’UE · le trait pointillé, c’est 10.'))
+        : h('div', { class: 'shelf shelf-empty' }, g.status === 'error' ? h('p', null, 'Notes indisponibles pour l’instant.') : h('div', { class: 'skel tall' })),
+    ),
+    sv('svg', { class: 'hero-wave', viewBox: '0 0 1440 60', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, sv('path', { d: 'M0 30 C 120 0 240 60 360 30 S 600 0 720 30 S 960 60 1080 30 S 1320 0 1440 30 V60 H0 Z' })));
+}
+
+function marquee(ctx) {
+  const g = state.grades;
+  if (g.status !== 'ok' || !g.model.lastGrades.length) return null;
+  const items = g.model.lastGrades.slice(0, 8).map((x) => h('button', { type: 'button', class: 'mq-item ' + (x.ev.v >= 10 ? 'ok' : 'warn'), onclick: () => ctx.goNotes(x.res.code) },
+    h('b', null, x.res.code), ' ', x.ev.name, ' ', h('span', { class: 'mq-v num' }, fmtNum(x.ev.v)), h('i', { 'aria-hidden': 'true' }, '✺')));
+  const track = (hidden) => h('div', { class: 'mq-track', 'aria-hidden': hidden ? 'true' : null, inert: hidden ? '' : null }, items.map((n) => hidden ? n.cloneNode(true) : n));
+  return h('section', { class: 'marquee', 'aria-label': 'Dernières notes' }, h('div', { class: 'mq-move' }, track(false), track(true)));
 }
 
 function stats(ctx) {
@@ -148,7 +209,8 @@ function shortcuts(ctx) {
 
 export function renderDashboard(host, ctx) {
   clear(host);
-  host.appendChild(welcome(ctx));
+  host.appendChild(hero(ctx));
+  const mq = marquee(ctx); if (mq) host.appendChild(mq);
   const w = [];
   if (state.grades.status === 'ok' && state.grades.stale) w.push('Les notes affichées proviennent de la dernière copie enregistrée (connexion indisponible).');
   if (state.cal.status === 'ok' && state.cal.stale) w.push('L’emploi du temps affiché provient de la dernière copie enregistrée (connexion indisponible).');

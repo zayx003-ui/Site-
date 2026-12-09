@@ -9,7 +9,7 @@ for (const [w,h] of sizes) {
     await page.waitForSelector('#main > *:not(.boot)'); await page.waitForTimeout(350);
     const r = await page.evaluate(() => {
       const W = document.documentElement.clientWidth; const bad = [];
-      document.querySelectorAll('main *').forEach((e) => { const b = e.getBoundingClientRect(); if (b.width && (b.right > W + 1 || b.left < -1) && !e.closest('.daystrip,.tablewrap,svg')) bad.push(e.className?.baseVal ?? e.className + '|' + e.tagName + '|' + Math.round(b.right)); });
+      document.querySelectorAll('main *').forEach((e) => { const b = e.getBoundingClientRect(); if (b.width && (b.right > W + 1 || b.left < -1) && !e.closest('.daystrip,.tablewrap,svg,.marquee')) bad.push(e.className?.baseVal ?? e.className + '|' + e.tagName + '|' + Math.round(b.right)); });
       return { sw: document.documentElement.scrollWidth, W, bad: [...new Set(bad)].slice(0, 6) };
     });
     if (r.sw > r.W || r.bad.length) console.log(w, v, JSON.stringify(r));

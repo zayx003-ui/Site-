@@ -9,6 +9,8 @@ export const on = (evt, fn) => { if (!subs.has(evt)) subs.set(evt, new Set()); s
 export const emit = (evt, payload) => { (subs.get(evt) || []).forEach((fn) => { try { fn(payload); } catch (e) { console.error('[bus]', evt, e); } }); };
 
 export const ACCENTS = {
+  peche: { name: 'Pêche', light: '#C2410C', dark: '#FF8A4C' },
+  framboise: { name: 'Framboise', light: '#C2185B', dark: '#FF6FA8' },
   petrol: { name: 'Pétrole', light: '#0B6E7F', dark: '#3CB6C8' },
   ocean: { name: 'Océan', light: '#1F5FBF', dark: '#6AA2F5' },
   indigo: { name: 'Indigo', light: '#4C4FC4', dark: '#9A9CF2' },
@@ -17,7 +19,7 @@ export const ACCENTS = {
 };
 export const DEFAULT_PREFS = {
   theme: 'auto', start: 'dashboard', calView: 'week', timeFormat: '24', secondary: 'show',
-  density: 'comfortable', accent: 'petrol', showPromo: true, showTT: false, offline: false, semStart: '', name: '',
+  density: 'comfortable', accent: 'peche', showPromo: true, showTT: false, offline: false, semStart: '', name: '', look2: 0,
 };
 export const VIEWS = ['dashboard', 'planning', 'notes', 'stats', 'sim', 'settings'];
 
@@ -37,7 +39,8 @@ export function loadPrefs() {
   const p = { ...DEFAULT_PREFS };
   for (const k of Object.keys(DEFAULT_PREFS)) if (k in saved && typeof saved[k] === typeof DEFAULT_PREFS[k]) p[k] = saved[k];
   if (!VIEWS.includes(p.start)) p.start = 'dashboard';
-  if (!ACCENTS[p.accent]) p.accent = 'petrol';
+  if (!p.look2) { p.accent = 'peche'; p.look2 = 1; }
+  if (!ACCENTS[p.accent]) p.accent = 'peche';
   state.prefs = p;
   const f = store.json('bc.favs', []); state.favs = Array.isArray(f) ? f.filter((x) => typeof x === 'string') : [];
   const g = store.json('bc.goals', {}); state.goals = g && typeof g === 'object' && !Array.isArray(g) ? g : {};
@@ -49,13 +52,13 @@ export function applyPrefs() {
   if (p.theme === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', p.theme);
   r.dataset.density = p.density;
   r.dataset.secondary = p.secondary;
-  const a = ACCENTS[p.accent] || ACCENTS.petrol;
+  const a = ACCENTS[p.accent] || ACCENTS.peche;
   r.style.setProperty('--accent-l', a.light);
   r.style.setProperty('--accent-d', a.dark);
   shared.timeFormat = p.timeFormat; shared.secondary = p.secondary; shared.density = p.density;
   const dark = p.theme === 'dark' || (p.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#0B1220' : '#F6F8FB');
+  if (meta) meta.setAttribute('content', dark ? '#150E2B' : '#FF6B2C');
 }
 export function setPref(k, v) {
   state.prefs[k] = v;

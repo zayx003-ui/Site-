@@ -71,6 +71,7 @@ function render() {
   if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
   const y = window.scrollY;
   const view = state.view;
+  host.dataset.view = view;
   try {
     const ret = PAGES[view](host, ctx);
     if (typeof ret === 'function') cleanup = ret;
@@ -84,6 +85,20 @@ function render() {
   updateNav();
   updateSync();
   window.scrollTo(0, y);
+  reveal(host);
+}
+
+// Apparition douce des blocs au défilement (désactivée si l’utilisateur limite les animations).
+let revealIO = null;
+function reveal(host) {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (revealIO) revealIO.disconnect();
+  revealIO = new IntersectionObserver((ents) => ents.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('rv-in'); revealIO.unobserve(e.target); } }), { rootMargin: '0px 0px -40px 0px' });
+  const vh = window.innerHeight;
+  host.querySelectorAll(':scope > .card, :scope > section, :scope > div > div > .card, :scope > .grid-2 > .card').forEach((el, i) => {
+    if (el.getBoundingClientRect().top < vh) return;
+    el.classList.add('rv'); revealIO.observe(el);
+  });
 }
 
 function syncFooter() {

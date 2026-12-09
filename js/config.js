@@ -25,5 +25,6 @@ export const VIEW_META = {
   stats: { label: 'Statistiques', short: 'Stats', icon: 'chart' },
   sim: { label: 'Simulateur', short: 'Simulateur', icon: 'calc' },
   revisions: { label: 'Révisions', short: 'Révisions', icon: 'book' },
+  widget: { label: 'Widget', short: 'Widget', icon: 'grid', hidden: true },
   settings: { label: 'Paramètres', short: 'Réglages', icon: 'sliders' },
 };

@@ -35,6 +35,7 @@ export function renderSettings(host, ctx) {
   host.appendChild(card('Apparence', h('div', { class: 'setlist' },
     row('Thème', 'Clair, sombre, ou selon ton appareil.', segmented([{ value: 'light', label: 'Clair', icon: 'sun' }, { value: 'dark', label: 'Sombre', icon: 'moon' }, { value: 'auto', label: 'Auto' }], p.theme, set('theme'), 'Thème')),
     row('Couleur d’accent', 'Les couleurs des types de cours et des résultats ne changent pas.', h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Couleur d’accent' }, Object.entries(ACCENTS).map(([id, a]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(p.accent === id), class: 'sw' + (p.accent === id ? ' on' : ''), style: { '--sw': a.light }, title: a.name, 'aria-label': a.name, onclick: () => setPref('accent', id) }, p.accent === id ? icon('check', 16) : null)))),
+    row('Fond animé de l’accueil', 'Auto : neige en décembre, bulles le reste de l’année.', select('fx', [['auto', 'Auto (saison)'], ['bulles', 'Bulles'], ['confettis', 'Confettis'], ['neige', 'Neige'], ['aucun', 'Aucun']], 'Fond animé')),
     toggle('Sons discrets', 'Petit « pschitt » de canette quand tu cliques sur les canettes, le menu et les boutons principaux.', p.sound, set('sound'), 'sw-sound'),
     row('Densité', 'Espacement des listes et des cartes.', segmented([{ value: 'comfortable', label: 'Confortable' }, { value: 'compact', label: 'Compacte' }], p.density, set('density'), 'Densité')),
   ), { ic: 'sun' }));

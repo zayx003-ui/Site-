@@ -10,12 +10,13 @@ import { renderStats } from './statistics.js';
 import { renderSimulator, simFor } from './simulator.js';
 import { renderSettings } from './settings.js';
 import { renderRevisions } from './revisions.js';
-import { installSfx } from './extras.js';
+import { installSfx, canGlyph } from './extras.js';
+import { renderWidget } from './extras2.js';
 import { openSearch } from './search.js';
 import { exportGradesCSV, printReport } from './exports.js';
 import { btn } from './components.js';
 
-const PAGES = { dashboard: renderDashboard, planning: renderPlanning, notes: renderNotes, stats: renderStats, sim: renderSimulator, revisions: renderRevisions, settings: renderSettings };
+const PAGES = { dashboard: renderDashboard, planning: renderPlanning, notes: renderNotes, stats: renderStats, sim: renderSimulator, revisions: renderRevisions, settings: renderSettings, widget: (host, c) => { clear(host); renderWidget(host, c, canGlyph); } };
 let cleanup = null, refreshing = false;
 
 /* ───────── Navigation ───────── */
@@ -75,6 +76,7 @@ function render() {
   const view = state.view;
   host.dataset.view = view;
   document.documentElement.dataset.view = view;
+  document.documentElement.classList.toggle('is-widget', view === 'widget');
   try {
     const ret = PAGES[view](host, ctx);
     if (typeof ret === 'function') cleanup = ret;
@@ -131,6 +133,7 @@ function buildShell() {
   const side = $('#sidenav'); clear(side);
   VIEWS.forEach((v) => {
     const m = VIEW_META[v];
+    if (m.hidden) return;
     side.appendChild(h('a', { href: urlFor(v), class: 'nav-item', 'data-view': v, onclick: (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(v); } }, icon(m.icon, 20), h('span', null, m.label)));
   });
   const tab = $('#tabbar'); clear(tab);

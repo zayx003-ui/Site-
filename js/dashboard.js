@@ -10,6 +10,7 @@ import { lastGradeRow, UE_EXPLAIN } from './grades.js';
 import { gauge, progressMatrix } from './charts.js';
 import { semesterProgress } from './statistics.js';
 import { printReport } from './exports.js';
+import { heroFx, SEASON_STICKER, mascot, progressCard, dangerCard, shareCard } from './extras2.js';
 import { canGlyph, computeFresh, isFresh, newBadge, celebrate, examCard, goalsUECard, gapBetween, gapPill } from './extras.js';
 
 function greeting() {
@@ -46,11 +47,12 @@ function hero(ctx) {
   }
   const gen = m ? m.general.avg : null;
   const nOk = m ? m.ues.filter((u) => u.avg != null && u.avg >= 10).length : 0, nGr = m ? m.ues.filter((u) => u.avg != null).length : 0;
-  const bubbles = h('div', { class: 'fizz', 'aria-hidden': 'true' }, Array.from({ length: 14 }, (_, i) => h('i', { style: { '--x': ((i * 37) % 100) + '%', '--s': (6 + (i * 7) % 18) + 'px', '--t': (6 + (i * 5) % 9) + 's', '--dl': (-(i * 1.3)) + 's' } })));
-  return h('section', { class: 'hero', 'aria-label': 'Bienvenue' }, bubbles,
+  const fx = heroFx();
+  return h('section', { class: 'hero' + (fx.season ? ' season-' + fx.season : ''), 'aria-label': 'Bienvenue' }, fx.node,
+    mascot(m),
     h('div', { class: 'hero-in' },
       h('div', { class: 'hero-text' },
-        h('p', { class: 'sticker hero-date' }, cap(fmtDate(t, { weekday: 'long', day: 'numeric', month: 'long' }))),
+        h('div', { class: 'hero-stickers' }, h('p', { class: 'sticker hero-date' }, cap(fmtDate(t, { weekday: 'long', day: 'numeric', month: 'long' }))), fx.season ? h('p', { class: 'sticker season-sticker' }, SEASON_STICKER[fx.season]) : null),
         h('h1', { class: 'hero-title' }, `${greeting()}${nm ? ' ' + nm : ''}`, h('span', { class: 'wave-hand', 'aria-hidden': 'true' }, ' 👋')),
         line ? h('p', { class: 'hero-line' }, line) : null,
         h('div', { class: 'hero-score' + (gen == null ? '' : gen >= 10 ? ' ok' : ' warn') },
@@ -187,6 +189,8 @@ function shortcuts(ctx) {
     ['chart', 'Statistiques', () => ctx.go('stats')],
     ['print', 'Bilan PDF', () => printReport()],
     ['book', 'Révisions', () => ctx.go('revisions')],
+    ['download', 'Carte à partager', () => { if (state.grades.status === 'ok') shareCard(state.grades.model); }],
+    ['grid', 'Mode widget', () => ctx.go('widget')],
   ];
   return h('section', { class: 'shortcuts', 'aria-label': 'Accès rapide' }, items.map(([ic, l, fn]) => h('button', { type: 'button', class: 'shortcut', onclick: fn }, icon(ic, 20), h('span', null, l))));
 }
@@ -197,13 +201,14 @@ export function renderDashboard(host, ctx) {
   host.appendChild(hero(ctx));
   const mq = marquee(ctx); if (mq) host.appendChild(mq);
   const xc = examCard(ctx); if (xc) host.appendChild(xc);
+  if (state.grades.status === 'ok') { const dg = dangerCard(state.grades.model, ctx); if (dg) host.appendChild(dg); }
   const w = [];
   if (state.grades.status === 'ok' && state.grades.stale) w.push('Les notes affichées proviennent de la dernière copie enregistrée (connexion indisponible).');
   if (state.cal.status === 'ok' && state.cal.stale) w.push('L’emploi du temps affiché provient de la dernière copie enregistrée (connexion indisponible).');
   w.forEach((x) => host.appendChild(dataNote(x, 'warn')));
   host.appendChild(stats(ctx));
   host.appendChild(h('div', { class: 'dash-grid' },
-    h('div', { class: 'dash-main' }, todayTimeline(ctx), lastGrades(ctx)),
+    h('div', { class: 'dash-main' }, todayTimeline(ctx), lastGrades(ctx), state.grades.status === 'ok' ? progressCard(state.grades.model) : null),
     h('div', { class: 'dash-side' }, deadlines(ctx), goalsUECard(ctx), weekLoad(ctx), progress(ctx))));
   host.appendChild(shortcuts(ctx));
   if (state.grades.status === 'ok') setTimeout(() => celebrate(state.grades.model), 700);

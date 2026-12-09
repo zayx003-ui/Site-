@@ -10,6 +10,7 @@ import { gauge, hbars, rangeRow, rangeLegend, histogramChart, lineChart, progres
 import { upcomingExams } from './calendar.js';
 import { isFresh, newBadge, rankBadge, canGlyph, computeFresh } from './extras.js';
 import { printReport } from './exports.js';
+import { shareCard } from './extras2.js';
 
 const ns = { q: '', ue: '', filter: 'all', sort: 'code', open: new Set(), chart: 'all' };
 let ctx = {};
@@ -176,7 +177,7 @@ function redraw({ keep, focus } = {}) {
 export function renderNotes(el, c) {
   host = el; ctx = c || ctx;
   clear(host);
-  host.appendChild(pageHead('Notes', `${APP.semester} · ${APP.formation}`, state.grades.status === 'ok' ? btn('Bilan PDF', { ic: 'print', onClick: () => printReport() }) : null));
+  host.appendChild(pageHead('Notes', `${APP.semester} · ${APP.formation}`, state.grades.status === 'ok' ? h('div', { class: 'head-acts' }, btn('Bilan PDF', { ic: 'print', onClick: () => printReport() }), btn('Partager', { ic: 'download', onClick: () => shareCard(state.grades.model) })) : null));
   const g = state.grades;
   if (g.status === 'loading' || g.status === 'idle') { host.appendChild(h('div', { class: 'skel-block', 'aria-busy': 'true' }, h('div', { class: 'skel tall' }), h('div', { class: 'skel tall' }), h('div', { class: 'skel tall' }))); return; }
   if (g.status === 'error') { host.appendChild(card(null, errorState(g.error, { retry: ctx.onRetry, what: 'Notes', extra: ctx.keyForm ? ctx.keyForm() : null }))); return; }

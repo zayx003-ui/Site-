@@ -37,6 +37,7 @@ const go = async (page, v) => { await page.goto(url + `/index.html?v=${v}#testke
   ok(before !== after, 'Et si : la moyenne se recalcule', `${before} → ${after}`);
   await page.screenshot({ path: `${S}/x-whatif.png` });
   await go(page, 'revisions');
+  await page.click('.fx-pick-b:has-text("R3.03")'); await page.waitForTimeout(250);
   ok(await page.locator('.rv-q').count() >= 30, 'révisions : questions');
   await page.locator('.rv-q').first().getByRole('button', { name: 'Je ne comprends pas' }).click();
   ok(await page.locator('.rv-q').first().locator('.rv-panel.rv-why').isVisible(), 'révisions : explication');

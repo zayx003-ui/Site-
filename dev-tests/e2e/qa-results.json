@@ -27,7 +27,7 @@
  [
   true,
   "navigation : URL ?v=notes + clé conservée",
-  "http://127.0.0.1:34161/?v=notes#TESTKEY"
+  "http://127.0.0.1:46315/?v=notes#TESTKEY"
  ],
  [
   true,
@@ -157,7 +157,7 @@
  [
   true,
   "notes : UE 3.1 = 13,53",
-  "UE 3.1\n13,53/20\nAu-dessus de la moyenne\n4/6 ressources notées · 55 % des coefficients"
+  "UE 3.1\n13,53\nAu-dessus de la moyenne\n4/6 ressources notées · 55 % des coefficients"
  ],
  [
   true,
@@ -182,7 +182,7 @@
  [
   true,
   "notes : R3.08 moyenne 7,44 et promo provisoire 10,74",
-  "R3.08\nDysfonctionnements cellulaires\nUE 3.3\n3/4 notes\n7,44\n/20\nÉVALUATION\nPOIDS\nNOTE\nMEILLEURE · PIRE · PROMO\nÉpreuve théorique\n70 %\nExamen prévu le 13 novembre\n–\nTP – Inclusion\n4 nov. 2026\n6 %\n12,00\n/20\n19,60 · 0,00 · 16,29\nTP – Microtome\n4 nov. 2026\n6 %\n13,20\n/20\n20,00 · 6,80 · 14,63\nTP – Compte rendu\n4 nov. 2026\n18 %\n4,00\n/20\n17,50 · 2,00 · 7,60\nMoyenne provisoire\n7,44/20\nIl reste 70 % de la pondération à noter\nMoyenne provisoire de la promo\n10,74/20\nMeilleure 17,38 · pire 6,88\nSimuler un objectif\nAjouter une note personnelle"
+  "R3.08\nDysfonctionnements cellulaires\nUE 3.3\n3/4 notes\n7,44\n/20\nÉVALUATION\nPOIDS\nNOTE\nMEILLEURE · PIRE · PROMO\nÉpreuve théorique\n70 %\nExamen prévu le 13 novembre\n–\nTP – Inclusion\n≈ 21 % sous moi\n4 nov. 2026\n6 %\n12,00\n/20\n19,60 · 0,00 · 16,29\nTP – Microtome\n≈ 29 % sous moi\n4 nov. 2026\n6 %\n13,20\n/20\n20,00 · 6,80 · 14,63\nTP – Compte rendu\n≈ 21 % sous moi\n4 nov. 2026\n18 %\n4,00\n/20\n17,50 · 2,00 · 7,60\nMoyenne provisoire\n7,44/20\nIl reste 70 % de la pondération à noter\nMoyenne provisoire de la promo\n10,74/20\nMeilleure 17,38 · pire 6,88\nSimuler un objectif\nAjouter une note personnelle"
  ],
  [
   true,
@@ -192,7 +192,7 @@
  [
   true,
   "notes : examen prévu connu dans le calendrier",
-  "R3.08\nDysfonctionnements cellulaires\nUE 3.3\n3/4 notes\n7,44\n/20\nÉVALUATION\nPOIDS\nNOTE\nMEILLEURE · PIRE · PROMO\nÉpreuve théorique\n70 %\nExamen prévu le 13 novembre\n–\nTP – Inclusion\n4 nov. 2026\n6 %\n12,00\n/20\n19,60 · 0,00 · 16,29\nTP – Microtome\n4 nov. 2026\n6 %\n13,20\n/20\n20,00 · 6,80 · 14,63\nTP – Compte rendu\n4 nov. 2026\n18 %\n4,00\n/20\n17,50 · 2,00 · 7,60\nMoyenne provisoire\n7,44/20\nIl reste 70 % de la pondération à noter\nMoyenne provisoire de la promo\n10,74/20\nMeilleure 17,38 · pire 6,88\nSimuler un objectif\nAjouter une note personnelle"
+  "R3.08\nDysfonctionnements cellulaires\nUE 3.3\n3/4 notes\n7,44\n/20\nÉVALUATION\nPOIDS\nNOTE\nMEILLEURE · PIRE · PROMO\nÉpreuve théorique\n70 %\nExamen prévu le 13 novembre\n–\nTP – Inclusion\n≈ 21 % sous moi\n4 nov. 2026\n6 %\n12,00\n/20\n19,60 · 0,00 · 16,29\nTP – Microtome\n≈ 29 % sous moi\n4 nov. 2026\n6 %\n13,20\n/20\n20,00 · 6,80 · 14,63\nTP – Compte rendu\n≈ 21 % sous moi\n4 nov. 2026\n18 %\n4,00\n/20\n17,50 · 2,00 · 7,60\nMoyenne provisoire\n7,44/20\nIl reste 70 % de la pondération à noter\nMoyenne provisoire de la promo\n10,74/20\nMeilleure 17,38 · pire 6,88\nSimuler un objectif\nAjouter une note personnelle"
  ],
  [
   true,
@@ -361,8 +361,8 @@
  ],
  [
   true,
-  "thème sombre : fond #0B1220",
-  "rgb(11, 18, 32)"
+  "thème sombre : fond de la page Réglages #18112E",
+  "rgb(24, 17, 46)"
  ],
  [
   true,
@@ -371,7 +371,7 @@
  ],
  [
   true,
-  "thème clair : fond #F6F8FB",
+  "thème clair : fond de la page Réglages #F4EFFF",
   ""
  ],
  [

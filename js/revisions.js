@@ -5,11 +5,13 @@ import { h, icon, clear } from './dom.js';
 import { store } from './util.js';
 import { card, pageHead, segmented } from './components.js';
 import { REVISION_SUBJECTS } from './revisions-data.js';
+import { FICHES } from './fiches-data.js';
+import { todayKey, dayDiff, fmtDate, cap } from './util.js';
 
 const KEY = 'bc.rev';
 const load = () => { const v = store.json(KEY, {}); return v && typeof v === 'object' ? v : {}; };
 const save = (v) => store.setJson(KEY, v);
-const ui = { subject: REVISION_SUBJECTS[0]?.id, filter: 'all', theme: 'all' };
+const ui = { subject: null, filter: 'all', theme: 'all' };
 
 // Le contenu HTML provient exclusivement de revisions-data.js (texte statique écrit pour le site).
 function rich(html) { const d = h('div', { class: 'rv-rich' }); d.innerHTML = html; return d; }
@@ -46,15 +48,54 @@ function questionCard(q, idx, prog, rerender) {
     why.panel, ans.panel);
 }
 
+
+/* ───────── Fiches de révision ───────── */
+const FKEY = 'bc.fiche';
+function renderFiche(host, f, rerender) {
+  let done = {};
+  try { done = store.json(FKEY, {}) || {}; } catch (e) { done = {}; }
+  const mine = done[f.id] || {};
+  const toggle = (sid) => { const d = (() => { try { return store.json(FKEY, {}) || {}; } catch (e) { return {}; } })(); d[f.id] = d[f.id] || {}; if (d[f.id][sid]) delete d[f.id][sid]; else d[f.id][sid] = 1; try { store.setJson(FKEY, d); } catch (e) { /* */ } rerender(); };
+  const n = f.sections.filter((x) => mine[x.id]).length;
+  const days = f.exam?.date ? dayDiff(todayKey(), f.exam.date) : null;
+  host.appendChild(h('section', { class: 'fx-hero' },
+    h('div', { class: 'fx-count' }, days == null ? null : [h('b', { class: 'num' }, String(Math.max(0, days))), h('span', null, days === 1 ? 'jour' : days <= 0 ? (days === 0 ? 'c’est aujourd’hui' : 'passé') : 'jours')]),
+    h('div', { class: 'fx-hero-main' },
+      h('p', { class: 'sticker' }, `${f.code} · fiche de révision`),
+      h('h2', null, f.title),
+      f.exam ? h('p', { class: 'fx-when' }, f.exam.label) : null,
+      h('div', { class: 'rv-progress' }, h('div', { class: 'rv-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(f.sections.length), 'aria-valuenow': String(n), 'aria-label': 'Parties maîtrisées' }, h('span', { style: `width:${Math.round(n / f.sections.length * 100)}%` })), h('p', { class: 'small' }, h('strong', { class: 'num' }, `${n}/${f.sections.length}`), ' parties maîtrisées')))));
+  host.appendChild(card('Ce que le prof demande', h('div', null, rich(f.intro), h('p', { class: 'muted small' }, 'Sources : ' + f.sources)), { icon: 'target' }));
+  host.appendChild(h('nav', { class: 'fx-toc', 'aria-label': 'Sommaire de la fiche' }, f.sections.map((x) => h('a', { href: '#fx-' + x.id, class: mine[x.id] ? 'on' : '', onclick: (e) => { e.preventDefault(); document.getElementById('fx-' + x.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, mine[x.id] ? '✓ ' : '', x.title.replace(/^\d+\.\s*/, '')))));
+  f.sections.forEach((x) => {
+    const body = h('div', { class: 'fx-body' }, rich(x.html),
+      h('div', { class: 'fx-done' }, h('button', { type: 'button', class: 'rv-st ok' + (mine[x.id] ? ' on' : ''), 'aria-pressed': String(!!mine[x.id]), onclick: () => toggle(x.id) }, icon('check', 14), mine[x.id] ? 'Maîtrisé' : 'Je maîtrise cette partie')));
+    const c = card(x.title, body, { icon: 'book' });
+    c.id = 'fx-' + x.id; c.classList.add('fx-card'); if (mine[x.id]) c.classList.add('is-done');
+    host.appendChild(c);
+  });
+}
+
 export function renderRevisions(host) {
   clear(host);
   const rerender = () => { const y = window.scrollY; renderRevisions(host); window.scrollTo(0, y); };
+  const items = [...FICHES.map((f) => ({ id: f.id, label: f.code + ' ' + f.title, kind: 'fiche', date: f.exam?.date || '9999' })), ...REVISION_SUBJECTS.map((x) => ({ id: x.id, label: x.code + ' ' + x.title, kind: 'quiz', date: '9998' }))];
+  const upcoming = items.filter((i) => i.date >= todayKey()).sort((a, b) => a.date.localeCompare(b.date));
+  if (!ui.subject || !items.some((i) => i.id === ui.subject)) ui.subject = (upcoming[0] || items[0]).id;
+  host.appendChild(pageHead('Révisions', 'Fiches faites à partir des cours et des anciens partiels'));
+  host.appendChild(h('div', { class: 'fx-pick', role: 'tablist', 'aria-label': 'Choisir la matière' }, items.map((i) => {
+    const f = FICHES.find((x) => x.id === i.id);
+    const d = f?.exam?.date ? dayDiff(todayKey(), f.exam.date) : null;
+    return h('button', { type: 'button', role: 'tab', 'aria-selected': String(i.id === ui.subject), class: 'fx-pick-b' + (i.id === ui.subject ? ' on' : ''), onclick: () => { ui.subject = i.id; rerender(); } },
+      h('b', null, i.label), h('small', null, i.kind === 'fiche' ? (d != null && d >= 0 ? `Partiel ${d === 0 ? 'aujourd’hui' : d === 1 ? 'demain' : 'dans ' + d + ' jours'}` : 'Fiche') : 'Anciens partiels · questions'));
+  })));
+  const fiche = FICHES.find((x) => x.id === ui.subject);
+  if (fiche) { renderFiche(host, fiche, rerender); return; }
   const subj = REVISION_SUBJECTS.find((s) => s.id === ui.subject) || REVISION_SUBJECTS[0];
   const prog = load();
   const all = subj.themes.flatMap((t) => t.questions);
   const nOk = all.filter((q) => prog[q.id] === 'ok').length, nTodo = all.filter((q) => prog[q.id] === 'todo').length;
 
-  host.appendChild(pageHead('Révisions', `${subj.code} · ${subj.title} · anciens partiels corrigés`));
 
   const pct = all.length ? Math.round((nOk / all.length) * 100) : 0;
   host.appendChild(card('Comment réviser avec cette page', h('div', { class: 'rv-intro' },

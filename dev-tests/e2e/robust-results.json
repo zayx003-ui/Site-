@@ -2,7 +2,7 @@
  [
   true,
   "sans clé : message clair + champ de saisie",
-  "Lundi 9 novembre 2026\n\nBonjour 👋\n\nTu as 4 séances aujourd’hui, il en reste 3. En cours : Biochimie métabolique.\n\nProchain cours\nBiochimie métabolique\nLun. 9 nov. · 10:15 – 11:45\nDans\nEn cours\njusqu’à"
+  "Salut ! J’attends tes premières notes.\n\nLundi 9 novembre\n\n📚 Période de partiels\n\nBonjour👋\n\nTu as 4 séances aujourd’hui, il en reste 3. En cours : Biochimie métabolique.\n\n–\n/20\nmoyenne générale provi"
  ],
  [
   true,
@@ -237,12 +237,12 @@
  [
   true,
   "PWA : coque en cache",
-  "27"
+  "32"
  ],
  [
   true,
   "PWA : ni ICS ni données Google en cache",
-  "{\"sw\":true,\"n\":27,\"ics\":[],\"google\":[]}"
+  "{\"sw\":true,\"n\":32,\"ics\":[],\"google\":[]}"
  ],
  [
   true,

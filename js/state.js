@@ -19,7 +19,7 @@ export const ACCENTS = {
 };
 export const DEFAULT_PREFS = {
   theme: 'auto', start: 'dashboard', calView: 'week', timeFormat: '24', secondary: 'show',
-  density: 'comfortable', accent: 'peche', showPromo: true, showTT: false, offline: false, semStart: '', name: '', look2: 0, sound: false, fx: 'auto',
+  density: 'comfortable', accent: 'peche', showPromo: true, showTT: false, offline: false, semStart: '', name: '', look2: 0, sound: false, fx: 'auto', look: 'cosmos',
 };
 export const VIEWS = ['dashboard', 'planning', 'notes', 'stats', 'sim', 'revisions', 'settings', 'widget'];
 
@@ -49,7 +49,10 @@ export function loadPrefs() {
 }
 export function applyPrefs() {
   const p = state.prefs, r = document.documentElement;
-  if (p.theme === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', p.theme);
+  r.dataset.look = p.look === 'canette' ? 'canette' : 'cosmos';
+  // Le style Cosmos est toujours sombre (noir profond, comme l'espace).
+  if (r.dataset.look === 'cosmos') r.setAttribute('data-theme', 'dark');
+  else if (p.theme === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', p.theme);
   r.dataset.density = p.density;
   r.dataset.secondary = p.secondary;
   const a = ACCENTS[p.accent] || ACCENTS.peche;
@@ -58,7 +61,7 @@ export function applyPrefs() {
   shared.timeFormat = p.timeFormat; shared.secondary = p.secondary; shared.density = p.density;
   const dark = p.theme === 'dark' || (p.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#150E2B' : '#FF6B2C');
+  if (meta) meta.setAttribute('content', r.dataset.look === 'cosmos' ? '#000000' : dark ? '#150E2B' : '#FF6B2C');
 }
 export function setPref(k, v) {
   state.prefs[k] = v;

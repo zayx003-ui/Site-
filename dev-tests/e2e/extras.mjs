@@ -4,7 +4,7 @@ const { srv, url } = await serve(); const b = await chromium.launch(); const S =
 let fail = 0; const ok = (c, m, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + m + ' ' + x); if (!c) fail++; };
 const go = async (page, v) => { await page.goto(url + `/index.html?v=${v}#testkey`); await page.waitForSelector('#main > *:not(.boot)'); await page.waitForTimeout(500); };
 {
-  const { page, errors } = await newPage(b, { w: 1366, h: 900 });
+  const { page, errors } = await newPage(b, { look: 'canette', w: 1366, h: 900 });
   await go(page, 'dashboard');
   ok(await page.locator('.exam-card').count() === 1, 'accueil : carte Mode partiels');
   ok(/jour|heure/.test(await page.locator('.exam-unit').innerText()), 'partiels : compte à rebours');

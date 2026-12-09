@@ -27,7 +27,7 @@
  [
   true,
   "navigation : URL ?v=notes + clé conservée",
-  "http://127.0.0.1:46315/?v=notes#TESTKEY"
+  "http://127.0.0.1:41367/?v=notes#TESTKEY"
  ],
  [
   true,

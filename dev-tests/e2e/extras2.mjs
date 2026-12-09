@@ -4,7 +4,7 @@ const { srv, url } = await serve(); const b = await chromium.launch(); const S =
 let fail = 0; const ok = (c, m, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + m + ' ' + x); if (!c) fail++; };
 const go = async (page, v) => { await page.goto(url + `/index.html?v=${v}#testkey`); await page.waitForSelector('#main > *:not(.boot)'); await page.waitForTimeout(600); };
 for (const [w, hh] of [[1366, 900], [390, 844]]) {
-  const { page, errors } = await newPage(b, { w, h: hh });
+  const { page, errors } = await newPage(b, { look: 'canette', w, h: hh });
   await go(page, 'dashboard');
   ok(await page.locator('.hero .mascot').count() === 1, `${w} mascotte`);
   ok(await page.locator('.danger-card').count() === 1, `${w} ressource danger`);

@@ -9,7 +9,7 @@ const load = async (page, v = 'dashboard', hash = '#TESTKEY') => { await page.go
 
 /* ───── 1. Dashboard & navigation ───── */
 {
-  const { page, errors } = await newPage(browser);
+  const { page, errors } = await newPage(browser, { look: 'canette' });
   await load(page);
   check('dashboard : 8 cartes de synthèse', (await page.$$('.stat')).length === 8);
   check('dashboard : salutation « Bonjour »', /Bonjour/.test(await txt(page, '.hero-title')));
@@ -32,7 +32,7 @@ const load = async (page, v = 'dashboard', hash = '#TESTKEY') => { await page.go
 
 /* ───── 2. Planning ───── */
 {
-  const { page, errors } = await newPage(browser);
+  const { page, errors } = await newPage(browser, { look: 'canette' });
   await load(page, 'planning');
   check('planning : grille semaine, aujourd’hui surligné', !!(await page.$('.tg-dayhead.today')) && !!(await page.$('.nowline')));
   const n0 = (await page.$$('.tg-ev')).length;
@@ -88,7 +88,7 @@ const load = async (page, v = 'dashboard', hash = '#TESTKEY') => { await page.go
 
 /* ───── 3. Notes ───── */
 {
-  const { page, errors } = await newPage(browser);
+  const { page, errors } = await newPage(browser, { look: 'canette' });
   await load(page, 'notes');
   check('notes : 5 cartes UE', (await page.$$('.ue-card')).length === 5);
   const ue31 = await txt(page, '.ue-card >> nth=0');
@@ -127,7 +127,7 @@ const load = async (page, v = 'dashboard', hash = '#TESTKEY') => { await page.go
 
 /* ───── 4. Simulateur ───── */
 {
-  const { page, errors } = await newPage(browser);
+  const { page, errors } = await newPage(browser, { look: 'canette' });
   await load(page, 'sim');
   await page.selectOption('select[aria-label="Choisir une ressource"]', 'R3.08'); await page.waitForTimeout(200);
   let t = await txt(page, '#sim-out');
@@ -167,7 +167,7 @@ const load = async (page, v = 'dashboard', hash = '#TESTKEY') => { await page.go
 
 /* ───── 5. Statistiques ───── */
 {
-  const { page, errors } = await newPage(browser);
+  const { page, errors } = await newPage(browser, { look: 'canette' });
   await load(page, 'stats');
   const t = await txt(page, '#main');
   check('stats : moyenne générale indicative 11,27 et non officielle', /11,27/.test(t) && /officielle/.test(t));
@@ -180,7 +180,7 @@ const load = async (page, v = 'dashboard', hash = '#TESTKEY') => { await page.go
 
 /* ───── 6. Recherche globale ───── */
 {
-  const { page, errors } = await newPage(browser);
+  const { page, errors } = await newPage(browser, { look: 'canette' });
   await load(page);
   await page.keyboard.press('Control+k'); await page.waitForSelector('.search-modal'); await page.waitForTimeout(200);
   check('recherche : Ctrl+K ouvre la palette, focus dans le champ', await page.evaluate(() => document.activeElement?.getAttribute('role') === 'combobox'));
@@ -206,7 +206,7 @@ const load = async (page, v = 'dashboard', hash = '#TESTKEY') => { await page.go
 
 /* ───── 7. Paramètres ───── */
 {
-  const { page, errors } = await newPage(browser);
+  const { page, errors } = await newPage(browser, { look: 'canette' });
   await load(page, 'settings');
   await page.click('.seg button:has-text("Sombre")'); await page.waitForTimeout(600);
   check('paramètres : thème sombre appliqué', await page.evaluate(() => document.documentElement.dataset.theme === 'dark'));
@@ -230,7 +230,7 @@ const load = async (page, v = 'dashboard', hash = '#TESTKEY') => { await page.go
   await page.click('.nav-item[data-view=settings]'); await page.waitForTimeout(200);
   await page.click('button:has-text("Réinitialiser")'); await page.waitForSelector('.modal');
   await page.click('.modal .btn.danger'); await page.waitForTimeout(400);
-  check('paramètres : réinitialisation', await page.evaluate(() => !document.documentElement.dataset.theme && JSON.parse(localStorage.getItem('bc.prefs') || 'null') === null));
+  check('paramètres : réinitialisation', await page.evaluate(() => document.documentElement.dataset.look === 'cosmos' && document.documentElement.dataset.theme === 'dark' && JSON.parse(localStorage.getItem('bc.prefs') || 'null') === null));
   // export CSV
   const dl = page.waitForEvent('download'); await page.click('button:has-text("Exporter")');
   const csv = fs.readFileSync(await (await dl).path(), 'utf8');

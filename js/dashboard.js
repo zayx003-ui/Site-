@@ -11,6 +11,7 @@ import { gauge, progressMatrix } from './charts.js';
 import { semesterProgress } from './statistics.js';
 import { printReport } from './exports.js';
 import { heroFx, SEASON_STICKER, mascot, progressCard, dangerCard, shareCard } from './extras2.js';
+import { isCosmos, cosmosIntro, cosmosSay, cosmosEye, stopCosmosSound } from './cosmos.js';
 import { canGlyph, computeFresh, isFresh, newBadge, celebrate, examCard, goalsUECard, gapBetween, gapPill } from './extras.js';
 
 function greeting() {
@@ -198,7 +199,13 @@ function shortcuts(ctx) {
 export function renderDashboard(host, ctx) {
   clear(host);
   if (state.grades.status === 'ok') computeFresh(state.grades.model);
-  host.appendChild(hero(ctx));
+  const cosmos = isCosmos();
+  if (cosmos) {
+    host.appendChild(cosmosIntro(ctx));
+    host.appendChild(cosmosSay(ctx));
+    host.appendChild(cosmosEye());
+    host.appendChild(h('div', { class: 'cx-board' }, h('p', { class: 'cx-label' }, 'tableau de bord'), h('h2', { class: 'cx-board-t' }, 'aujourd’hui.')));
+  } else host.appendChild(hero(ctx));
   const mq = marquee(ctx); if (mq) host.appendChild(mq);
   const xc = examCard(ctx); if (xc) host.appendChild(xc);
   if (state.grades.status === 'ok') { const dg = dangerCard(state.grades.model, ctx); if (dg) host.appendChild(dg); }
@@ -212,4 +219,5 @@ export function renderDashboard(host, ctx) {
     h('div', { class: 'dash-side' }, deadlines(ctx), goalsUECard(ctx), weekLoad(ctx), progress(ctx))));
   host.appendChild(shortcuts(ctx));
   if (state.grades.status === 'ok') setTimeout(() => celebrate(state.grades.model), 700);
+  return () => { if (state.view !== 'dashboard') stopCosmosSound(); };
 }

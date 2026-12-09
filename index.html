@@ -6,7 +6,7 @@
 <title>BIO CAMPUS</title>
 <meta name="description" content="Notes, emploi du temps et simulateur de résultats – BUT Génie Biologique.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#FF6B2C">
+<meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="styles.css">
 <script>
 // Applique le thème enregistré avant le premier affichage (évite le flash clair → sombre).
-try { var p = JSON.parse(localStorage.getItem('bc.prefs') || '{}'); if (p.theme === 'light' || p.theme === 'dark') document.documentElement.setAttribute('data-theme', p.theme); } catch (e) {}
+try { var p = JSON.parse(localStorage.getItem('bc.prefs') || '{}'), r = document.documentElement; r.dataset.look = p.look === 'canette' ? 'canette' : 'cosmos'; if (r.dataset.look === 'cosmos') r.setAttribute('data-theme', 'dark'); else if (p.theme === 'light' || p.theme === 'dark') r.setAttribute('data-theme', p.theme); } catch (e) { document.documentElement.dataset.look = 'cosmos'; document.documentElement.setAttribute('data-theme', 'dark'); }
 </script>
 </head>
 <body>

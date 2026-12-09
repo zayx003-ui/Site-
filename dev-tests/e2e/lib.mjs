@@ -22,7 +22,7 @@ export function serve() {
 }
 export const CSV = fs.readFileSync(path.join(SITE, 'dev-tests/fixtures/grades.csv'), 'utf8');
 export const NOW = Date.UTC(2026, 10, 9, 9, 20); // lundi 9 nov 2026, 10:20 à Paris
-export async function newPage(browser, { w = 1366, h = 768, csv = CSV, csvStatus = 200, ics, icsStatus, delay = 0, scheme = 'light', now = NOW, storage = true } = {}) {
+export async function newPage(browser, { w = 1366, h = 768, csv = CSV, csvStatus = 200, ics, icsStatus, delay = 0, scheme = 'light', now = NOW, storage = true, look } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, locale: 'fr-FR', timezoneId: 'Europe/Paris', deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];
@@ -36,5 +36,6 @@ export async function newPage(browser, { w = 1366, h = 768, csv = CSV, csvStatus
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   if (ics !== undefined || icsStatus) await page.route(/ADECal\.ics/, (r) => r.fulfill({ status: icsStatus || 200, contentType: 'text/calendar', body: ics ?? '' }));
   await page.addInitScript((n) => { window.__BC_NOW = n; }, now);
+  if (look) await page.addInitScript((lk) => { try { if (!sessionStorage.getItem('bc.lk')) { const p = JSON.parse(localStorage.getItem('bc.prefs') || '{}'); p.look = lk; localStorage.setItem('bc.prefs', JSON.stringify(p)); sessionStorage.setItem('bc.lk', '1'); } } catch (e) {} }, look);
   return { ctx, page, errors };
 }

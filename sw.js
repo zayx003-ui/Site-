@@ -1,6 +1,6 @@
 // Service worker : met en cache UNIQUEMENT la coque statique du site (HTML, CSS, JS, icônes).
 // Jamais les notes (Google Sheets) ni l'emploi du temps (ADECal.ics) : ce sont des données personnelles.
-const VERSION = 'bio-campus-v9';
+const VERSION = 'bio-campus-v10';
 const SHELL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'offline.html', 'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/calendar.js', 'js/charts.js', 'js/coefficients.js', 'js/components.js', 'js/config.js', 'js/dashboard.js', 'js/data.js', 'js/dom.js',

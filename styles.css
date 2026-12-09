@@ -1019,7 +1019,7 @@ body{transition:background-color .35s}
 @media (max-width:1099px){.cx-intro,.cx-say{--mx:20px}}
 @media (max-width:760px){
   .cx-intro,.cx-say{--mx:14px}
-  .cx-head{top:122px;width:auto;right:16px;gap:9px}
+  .cx-head{top:80px;width:auto;right:16px;gap:9px}
   .cx-title{font-size:clamp(40px,12vw,58px)}
   .cx-score-v{font-size:54px}
   .cx-cta{display:none}

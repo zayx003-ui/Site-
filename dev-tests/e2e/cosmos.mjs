@@ -7,9 +7,9 @@ for (const [w, hh] of [[1366, 800], [390, 844]]) {
   ok(await page.evaluate(() => document.documentElement.dataset.look === 'cosmos' && document.documentElement.dataset.theme === 'dark'), `${w} cosmos sombre par défaut`);
   const H = await page.evaluate(() => document.querySelector('.cx-intro').offsetHeight);
   for (const [i, f] of [[0, 0], [1, 0.3], [2, 0.55], [3, 0.9]]) { await page.evaluate((y) => scrollTo(0, y), Math.round((H - hh) * f)); await page.waitForTimeout(600); await page.screenshot({ path: `${S}/c${i}-${w}.png` }); }
-  const say = await page.evaluate(() => { const e = document.querySelector('.cx-say'); return e.offsetTop + e.offsetHeight * 0.55; });
+  const say = await page.evaluate(() => document.querySelector('.cx-board').offsetTop - 200);
   await page.evaluate((y) => scrollTo(0, y), Math.round(say)); await page.waitForTimeout(600); await page.screenshot({ path: `${S}/c4-${w}.png` });
-  ok(await page.locator('.cx-say .w.on').count() > 3, `${w} bilan qui s'allume`);
+  ok(await page.locator('.cx-say, .cx-hud').count() === 0, `${w} ni bilan ni bande d'indicateurs`);
   ok(await page.locator('.cx-orbit .can').count() === 5, `${w} 5 canettes en apesanteur`);
   ok(await page.evaluate(() => !!document.querySelector('canvas.cx-space')), `${w} fond spatial`);
   await page.click('.cx-skip').catch(() => {}); 

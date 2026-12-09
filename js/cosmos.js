@@ -5,10 +5,8 @@
 import { h } from './dom.js';
 import { state } from './state.js';
 import { getNow, todayKey, dayDiff, fmtNum, fmtDate, fmtTime, plural, parisParts } from './util.js';
-import { upcomingExams, eventsOn, isCourse, nextCourse } from './calendar.js';
-import { dangerResource } from './extras2.js';
+import { eventsOn, isCourse, nextCourse } from './calendar.js';
 import { canGlyph } from './extras.js';
-import { FICHES } from './fiches-data.js';
 
 export const isCosmos = () => state.prefs.look !== 'canette';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,16 +16,6 @@ const cap1 = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
 /* ───────── Données ───────── */
-function nextExam() {
-  const t = todayKey();
-  if (state.cal.status === 'ok') {
-    const e = upcomingExams()[0];
-    if (e) return { name: e.name.replace(/^(partiel|examen|ds)\s*[:·-]?\s*/i, ''), days: dayDiff(t, e.day) };
-  }
-  const f = FICHES.filter((x) => x.exam && x.exam.date >= t).sort((a, b) => a.exam.date.localeCompare(b.exam.date))[0];
-  return f ? { name: f.title, days: dayDiff(t, f.exam.date) } : null;
-}
-const inDays = (d) => (d <= 0 ? 'aujourd’hui' : d === 1 ? 'demain' : `dans ${d} jours`);
 function greeting() { const hr = parisParts(getNow()).h; return hr < 5 ? 'Bonne nuit' : hr < 18 ? 'Bonjour' : 'Bonsoir'; }
 function todayLine() {
   if (state.cal.status !== 'ok') return 'Notes, planning et révisions du S3, au même endroit.';
@@ -106,7 +94,6 @@ function drawSpace(S, now, rm) {
 let scene = null;
 function buildScene(ctx) {
   const cv = h('canvas', { class: 'cx-canvas', 'aria-hidden': 'true' });
-  const hud = h('dl', { class: 'cx-hud', 'aria-label': 'Indicateurs' });
   const kicker = h('p', { class: 'cx-kicker' }), title = h('h1', { class: 'cx-title' }), line = h('p', { class: 'cx-line' });
   const score = h('div', { class: 'cx-score' });
   const cta = h('div', { class: 'cx-cta' },
@@ -118,12 +105,12 @@ function buildScene(ctx) {
   const snd = h('button', { type: 'button', class: 'cx-sound', 'aria-pressed': 'false', onclick: () => toggleSound(snd) },
     h('span', { class: 'cx-bars', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), h('b', null, 'SON'), h('em', null, 'off'), h('small', null, 'touche pour activer'));
   const skip = h('button', { type: 'button', class: 'cx-skip', onclick: () => document.querySelector('.cx-board')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' }) }, 'défile ↓');
-  const stick = h('div', { class: 'cx-stick' }, cv, head, h('div', { class: 'cx-orbit-wrap' }, orbit, note), hud, skip, snd);
-  scene = { el: h('section', { class: 'cx-intro', 'aria-label': 'Accueil' }, stick), cv, hud, kicker, title, line, score, head, orbit, note, snd, skip, p: 0, sig: '', planet: null, size: [0, 0] };
+  const stick = h('div', { class: 'cx-stick' }, cv, head, h('div', { class: 'cx-orbit-wrap' }, orbit, note), skip, snd);
+  scene = { el: h('section', { class: 'cx-intro', 'aria-label': 'Accueil' }, stick), cv, kicker, title, line, score, head, orbit, note, snd, skip, p: 0, sig: '', planet: null, size: [0, 0] };
   startLoop();
 }
 function fillScene(ctx) {
-  const g = state.grades, m = g.status === 'ok' ? g.model : null, x = nextExam(), nm = state.prefs.name.trim();
+  const g = state.grades, m = g.status === 'ok' ? g.model : null, nm = state.prefs.name.trim();
   scene.kicker.textContent = ['BIO CAMPUS', 'BUT Génie bio · S3', cap1(fmtDate(todayKey(), { weekday: 'long', day: 'numeric', month: 'long' }))].join(' · ');
   scene.title.textContent = `${greeting()}${nm ? ' ' + nm : ''}.`;
   scene.line.textContent = todayLine();
@@ -138,12 +125,6 @@ function fillScene(ctx) {
     scene.sig = sig;
     scene.orbit.replaceChildren(...(m ? m.ues.map((u, i) => h('div', { class: 'cx-can', style: { '--i': i } }, h('div', { class: 'cx-float' }, canGlyph(u, { onClick: () => ctx.go('notes') })))) : [h('div', { class: 'skel tall' })]));
   }
-  const row = (k, v, cls) => [h('dt', null, k), h('dd', { class: cls || null }, v)];
-  scene.hud.replaceChildren(
-    ...row('moyenne', gen != null ? fmtNum(gen) : '–', gen != null ? (gen >= 10 ? 'ok' : 'warn') : ''),
-    ...row('partiel', x ? (x.days <= 0 ? 'J' : 'J-' + x.days) : '–'),
-    ...row('altitude', h('span', { class: 'cx-alt' }, '0 km')),
-    ...row('gravité', h('span', { class: 'cx-g' }, '0,98 g')));
 }
 export function cosmosIntro(ctx) { if (!scene) buildScene(ctx); fillScene(ctx); return scene.el; }
 
@@ -215,27 +196,6 @@ function overlay(S) {
     el.style.opacity = (1 - clamp01((p - 0.78) / 0.2)).toFixed(3);
   });
   S.skip.style.opacity = (1 - clamp01(p / 0.08)).toFixed(3);
-  const alt = S.hud.querySelector('.cx-alt'), g = S.hud.querySelector('.cx-g');
-  if (alt) alt.textContent = fmtNum(Math.round(ease(p) * 400), 0) + ' km';
-  if (g) g.textContent = fmtNum(Math.max(0, 0.98 * (1 - p * 1.15)), 2) + ' g';
-}
-
-/* ───────── Bilan qui s'allume mot par mot ───────── */
-export function cosmosSay() {
-  const m = state.grades.status === 'ok' ? state.grades.model : null, x = nextExam();
-  const parts = [];
-  if (m && m.general.avg != null) {
-    const ok = m.ues.filter((u) => u.avg != null && u.avg >= 10).length, n = m.ues.filter((u) => u.avg != null).length;
-    parts.push(`Moyenne provisoire : ${fmtNum(m.general.avg)} sur 20.`, `${ok} UE sur ${n} passent la barre des 10.`);
-    const best = m.resources.filter((r) => r.stats.avg != null).sort((a, b) => b.stats.avg - a.stats.avg)[0];
-    if (best) parts.push(`Ton point fort : ${best.name}, ${fmtNum(best.stats.avg)}.`);
-    const d = dangerResource(m);
-    if (d) parts.push(`À surveiller : ${d.r.name}.`);
-  } else parts.push('Tes notes arrivent.');
-  if (x) parts.push(`Prochain partiel : ${x.name}, ${inDays(x.days)}.`, FICHES.some((f) => f.title.toLowerCase() === x.name.toLowerCase()) ? 'La fiche est prête.' : 'Une étape à la fois.');
-  const words = parts.join(' ').split(/\s+/);
-  const p = h('p', { class: 'cx-say-p' }, words.flatMap((w, i) => [h('span', { class: 'w' }, w), i < words.length - 1 ? ' ' : '']));
-  return h('section', { class: 'cx-say', 'aria-label': 'Bilan' }, h('div', { class: 'cx-say-in' }, h('p', { class: 'cx-label' }, 'bilan de mission'), p));
 }
 
 /* ───────── Boucle unique ───────── */
@@ -260,12 +220,6 @@ function startLoop() {
       overlay(scene);
       updateSound(scene.p, r.bottom > innerHeight * 0.3);
     }
-    document.querySelectorAll('.cx-say').forEach((sec) => {
-      const r = sec.getBoundingClientRect(), span = r.height - innerHeight * 0.6;
-      const pr = clamp01((innerHeight * 0.55 - r.top) / span);
-      const ws = sec.querySelectorAll('.w'), lit = Math.round(pr * 1.15 * ws.length);
-      if (sec._lit !== lit) { sec._lit = lit; ws.forEach((w, i) => w.classList.toggle('on', rm || i < lit)); }
-    });
   };
   requestAnimationFrame(frame);
 }

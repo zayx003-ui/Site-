@@ -119,7 +119,7 @@ function fillScene(ctx) {
   scene.score.replaceChildren(
     h('span', { class: 'cx-score-v num' + (gen == null ? '' : gen >= 10 ? ' ok' : ' warn') }, gen == null ? (g.status === 'error' ? '–' : '…') : fmtNum(gen)),
     h('span', { class: 'cx-score-l' }, h('b', null, '/20'), 'moyenne générale provisoire'),
-    m ? h('button', { type: 'button', class: 'cx-chip', onclick: () => ctx.go('notes') }, `${nOk}/${nGr || m.ues.length} UE à 10 ou plus`) : null);
+    ...(m ? [h('button', { type: 'button', class: 'cx-chip', onclick: () => ctx.go('notes') }, `${nOk}/${nGr || m.ues.length} UE à 10 ou plus`)] : []));
   const sig = m ? m.ues.map((u) => u.ue + ':' + u.avg + ':' + (state.goals[u.ue] ?? '')).join('|') : g.status;
   if (sig !== scene.sig) {
     scene.sig = sig;

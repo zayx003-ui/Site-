@@ -11,8 +11,7 @@ export class DataError extends Error {
   constructor(kind, message, detail) { super(message); this.name = 'DataError'; this.kind = kind; this.detail = detail; }
 }
 
-// Une clé peut viser un autre onglet du même classeur publié : « CLÉ:GID » (ex. l'onglet « Site Abdel »).
-export const ABDEL_GID = 371376161;
+// Une clé peut viser un autre onglet ou un autre classeur publié : « CLÉ:GID » (ex. « CLÉ:0 » pour le premier onglet du classeur d'Abdel-Malik).
 export const splitKey = (key) => { const [k, g] = String(key || '').split(':'); return { k, gid: /^\d+$/.test(g || '') ? +g : GID }; };
 export const gradesUrl = (key) => { const { k, gid } = splitKey(key); return `https://docs.google.com/spreadsheets/d/e/${encodeURIComponent(k)}/pub?gid=${gid}&single=true&output=csv`; };
 

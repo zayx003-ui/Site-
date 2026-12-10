@@ -1,7 +1,7 @@
 // Emploi du temps : sélecteurs, vues (semaine / jour / liste / mois), filtres, fenêtre de détail, exports ICS.
 import { h, icon, openModal, toast, download, debounce, announce, clear } from './dom.js';
 import { state, setPref, on } from './state.js';
-import { TYPE_META, APP } from './config.js';
+import { TYPE_META, APP, teamFor, teamShort } from './config.js';
 import { TYPE_LABEL } from './data.js';
 import {
   todayKey, nowMin, getNow, addDays, dayDiff, dow, weekStart, monthStart, addMonths, isoWeek,
@@ -71,6 +71,7 @@ export function openEvent(ev, { goNotes } = {}) {
     ev.room ? ['door', 'Salle', ev.room + (ev.online ? ' (à distance)' : '')] : null,
     ev.teachers.length ? ['user', ev.teachers.length > 1 ? 'Enseignants' : 'Enseignant', ev.teachers.join(', ')] : null,
     ev.groups.length ? ['users', 'Groupe', ev.groups.join(', ')] : null,
+    ...((t) => (!t ? [] : [t.binome ? ['users', 'Binôme', t.binome] : null, t.groupe ? ['users', 'Groupe de SAE', 'Toi, ' + t.groupe.join(', ')] : null]))(teamFor(ev)),
     ev.code ? ['book', 'Ressource', ev.code + (ev.name && ev.type !== 'AUTO' ? ' – ' + ev.name : '')] : null,
   ].filter(Boolean);
   const res = ev.code && state.grades.model ? state.grades.model.byCode.get(ev.code) : null;
@@ -217,6 +218,7 @@ function timeGrid(days, list) {
       }, h('span', { class: 'tg-ev-t' }, h('b', null, ev.code ? ev.code + ' · ' : '', ev.type === 'AUTO' ? 'Autonomie' : ev.name)),
         compact ? null : h('span', { class: 'tg-ev-s num' }, `${m.label} · ${evTime(ev)}`),
         !compact && ev.room ? h('span', { class: 'tg-ev-s' }, ev.room) : null,
+        !compact && teamFor(ev) ? h('span', { class: 'tg-ev-s team' }, teamShort(teamFor(ev))) : null,
         height >= 92 && n <= 1 && ev.teachers.length && state.prefs.secondary !== 'hide' ? h('span', { class: 'tg-ev-s sec' }, ev.teachers[0]) : null));
     });
     if (d === today) {
@@ -338,7 +340,7 @@ function storyView(list) {
         h('span', { class: 'story-time num' }, fmtTime(e.startMin), h('small', null, '→ ' + fmtTime(e.endMin === 1440 ? 0 : e.endMin))),
         h('span', { class: 'story-type' }, typeBadge(e.type), e.code ? h('span', { class: 'code' }, e.code) : null),
         h('strong', { class: 'story-name' }, e.name),
-        h('span', { class: 'story-meta' }, e.room ? h('span', null, icon('door', 15), e.room) : null, e.teachers?.length ? h('span', null, icon('user', 15), e.teachers.join(', ')) : null, h('span', null, icon('clock', 15), fmtDur(e.endMin - e.startMin))),
+        h('span', { class: 'story-meta' }, e.room ? h('span', null, icon('door', 15), e.room) : null, e.teachers?.length ? h('span', null, icon('user', 15), e.teachers.join(', ')) : null, teamFor(e) ? h('span', { class: 'team' }, icon('users', 15), teamShort(teamFor(e))) : null, h('span', null, icon('clock', 15), fmtDur(e.endMin - e.startMin))),
         h('span', { class: 'story-when' }, st === 'now' ? 'En cours' : st === 'past' ? 'Terminé' : countdown(e.start, now)),
         prog != null ? h('span', { class: 'story-prog', role: 'progressbar', 'aria-valuenow': prog, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': 'Avancement' }, h('i', { style: { width: prog + '%' } })) : null)));
   });

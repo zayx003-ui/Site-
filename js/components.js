@@ -1,6 +1,6 @@
 // Composants d'interface réutilisables.
 import { h, icon } from './dom.js';
-import { TYPE_META } from './config.js';
+import { TYPE_META, teamFor, teamShort } from './config.js';
 import { fmtTime, fmtNum, fmtDur, prefs, getNow } from './util.js';
 
 export const ueVar = (n) => `var(--ue${n})`;
@@ -93,6 +93,8 @@ export function eventMeta(ev, { teacher = true } = {}) {
   const bits = [];
   if (ev.room) bits.push(h('span', { class: 'meta' }, icon(ev.online ? 'wifiOff' : 'door', 14), ev.room));
   if (teacher && ev.teachers.length && prefs.secondary !== 'hide') bits.push(h('span', { class: 'meta sec' }, icon('user', 14), ev.teachers.join(', ')));
+  const t = teamFor(ev);
+  if (t) bits.push(h('span', { class: 'meta team' }, icon('users', 14), teamShort(t)));
   return bits;
 }
 

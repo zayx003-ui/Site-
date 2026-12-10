@@ -6,6 +6,8 @@ import { APP, VIEW_META } from './config.js';
 import { renderDashboard } from './dashboard.js';
 import { renderPlanning, openEvent, jumpToDay, resetPlanning, setPlanningSearch } from './calendar.js';
 import { ensureSpace } from './cosmos.js';
+import { setTeamEnabled } from './config.js';
+import { splitKey, GID } from './data.js';
 import { renderNotes, openResource, filterUE } from './grades.js';
 import { renderStats } from './statistics.js';
 import { renderSimulator, simFor } from './simulator.js';
@@ -78,6 +80,7 @@ function render() {
   host.dataset.view = view;
   document.documentElement.dataset.view = view;
   document.documentElement.classList.toggle('is-widget', view === 'widget');
+  setTeamEnabled(!state.key || splitKey(state.key).gid === GID);
   ensureSpace();
   try {
     const ret = PAGES[view](host, ctx);

@@ -11,7 +11,10 @@ export class DataError extends Error {
   constructor(kind, message, detail) { super(message); this.name = 'DataError'; this.kind = kind; this.detail = detail; }
 }
 
-export const gradesUrl = (key) => `https://docs.google.com/spreadsheets/d/e/${encodeURIComponent(key)}/pub?gid=${GID}&single=true&output=csv`;
+// Une clé peut viser un autre onglet du même classeur publié : « CLÉ:GID » (ex. l'onglet « Site Abdel »).
+export const ABDEL_GID = 371376161;
+export const splitKey = (key) => { const [k, g] = String(key || '').split(':'); return { k, gid: /^\d+$/.test(g || '') ? +g : GID }; };
+export const gradesUrl = (key) => { const { k, gid } = splitKey(key); return `https://docs.google.com/spreadsheets/d/e/${encodeURIComponent(k)}/pub?gid=${gid}&single=true&output=csv`; };
 
 export async function fetchText(url, { timeout = FETCH_TIMEOUT, what = 'la source' } = {}) {
   const ctl = new AbortController();

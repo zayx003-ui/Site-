@@ -46,8 +46,11 @@ export const TEAM_SAE = {
   'SAE 3.3': { binome: B.shiro, groupe: [B.shiro, B.maelle] },
 };
 /** Avec qui je suis pour cette séance : { binome, groupe } ou null. */
+let teamOn = true;
+/** Binômes affichés seulement pour la feuille d'Indgel (pas pour un ami qui utilise un autre onglet). */
+export const setTeamEnabled = (v) => { teamOn = !!v; };
 export function teamFor(ev) {
-  if (!ev || !ev.code) return null;
+  if (!teamOn || !ev || !ev.code) return null;
   const sae = TEAM_SAE[ev.code];
   if (sae) {
     // TP, autonomies, séances de SAE et oraux ; pas les CM/TD en classe entière ni les écrits.

@@ -1,5 +1,6 @@
 // Paramètres : thème, accent, affichage, données locales, exports.
 import { h, icon, clear, toast, openModal } from './dom.js';
+import { ABDEL_GID } from './data.js';
 import { state, setPref, resetPrefs, forgetKey, purgeLocal, clearCaches, ACCENTS, VIEWS, reload } from './state.js';
 import { APP, VIEW_META } from './config.js';
 import { card, pageHead, segmented, btn, dataNote } from './components.js';
@@ -61,6 +62,7 @@ export function renderSettings(host, ctx) {
   host.appendChild(card('Données', h('div', { class: 'setlist' },
     row('Notes', g.at ? `${stat(g, 'Chargées')} · consultées le ${fmtDateTimeMs(g.at)}` : stat(g, ''), btn('Actualiser', { ic: 'refresh', onClick: () => ctx.refresh() })),
     row('Emploi du temps', c.data?.exportedAt ? `Export ADE du ${fmtDateTimeMs(c.data.exportedAt)} · consulté le ${c.at ? fmtDateTimeMs(c.at) : '–'}` : stat(c, 'Chargé')),
+    state.key && !state.key.includes(':') ? row('Lien d’Abdel-Malik', 'Son site avec ses notes (onglet « Site Abdel » du même classeur). Copie le lien et envoie-le-lui.', btn('Copier son lien', { ic: 'external', onClick: async () => { const url = location.origin + location.pathname + '#' + state.key + ':' + ABDEL_GID; try { await navigator.clipboard.writeText(url); toast('Lien d’Abdel-Malik copié.', 'ok'); } catch { prompt('Copie ce lien :', url); } } })) : null,
     row('Clé de publication', state.key ? 'Mémorisée sur cet appareil.' : 'Aucune clé enregistrée.', state.key ? btn('Oublier la clé', { onClick: async () => { if (await confirmDialog({ title: 'Oublier la clé ?', text: 'Il faudra rouvrir le lien complet (avec « # ») pour retrouver les notes sur cet appareil.', confirmLabel: 'Oublier', danger: true })) { forgetKey(); clearCaches(); location.hash = ''; location.reload(); } } }) : null),
     toggle('Copie hors ligne', 'Garde une copie des données sur cet appareil pour les consulter sans connexion. Désactivé par défaut car les notes sont personnelles.', p.offline, (v) => { setPref('offline', v); if (!v) { clearCaches(); toast('Copie hors ligne supprimée.', 'ok'); } else reload(); }, 'sw-off'),
     !storageAvailable() ? dataNote('Le stockage local est bloqué par le navigateur : les réglages ne seront pas conservés après fermeture.', 'warn') : null,

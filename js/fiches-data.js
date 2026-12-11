@@ -183,6 +183,127 @@ export const FICHES = [
       },
     ],
   },
+  {
+    id: 'sae301',
+    code: 'SAE 3.01',
+    title: 'Enzymologie appliquée à la biochimie médicale',
+    exam: { date: '2027-01-05', label: 'Mardi 5 janvier · 10 h 30 – 12 h · Amphi 1 · calculatrice conseillée' },
+    sources: 'TP « Dosage de la phosphatase alcaline (PAL) » de la SAÉ 3.01 (compte rendu 2024/2025 du Drive de la promo, noté 16/20 : méthode cinétique continue + méthode en 2 points). Pas d’ancien écrit de SAÉ 3.01 dans le Drive : le reste vient du cours d’enzymologie (Michaelis-Menten, inhibitions, qualité).',
+    intro: `<p>L’écrit de la SAÉ porte sur <b>ce que tu as fait en TP</b> : doser une enzyme du sang, la <b>phosphatase alcaline (PAL)</b>, et <b>critiquer tes résultats</b>. Il faut savoir trois choses : le <b>principe</b> du dosage, le <b>calcul</b> d’une activité en U/L, et le <b>contrôle de la qualité</b> (répétabilité, CV, points faibles du protocole).</p>
+<div class="fx-score"><div><b>Calculs</b><span>activité en U/L, méthode cinétique ou 2 points, dilution</span></div><div><b>Cours</b><span>vitesse initiale, Michaelis-Menten, inhibiteurs</span></div><div><b>Analyse</b><span>CV, triplicats, critique du protocole</span></div></div>
+<p class="fx-tip">💡 Le plus rentable : savoir écrire <b>la formule de l’activité</b> sans se tromper de volumes. Les mêmes chiffres reviennent partout (Vt ÷ Ve = 51 ou 76).</p>`,
+    sections: [
+      {
+        id: 'principe', title: '1. Le principe : la PAL fabrique du jaune',
+        html: `<p>On ne mesure pas l’enzyme directement : on mesure <b>ce qu’elle fabrique</b>. On lui donne un substrat artificiel incolore, le <b>PNPP</b> (paranitrophényl-phosphate). La PAL coupe son phosphate et libère du <b>PNP</b> (paranitrophénol), qui est <b>jaune</b> en milieu alcalin.</p>
+<div class="fx-flow"><span class="n">PNPP (incolore)</span><i>+ H₂O</i><span class="n">PAL, pH ≈ 10, 37 °C, Mg²⁺</span><i>→</i><span class="n">PNP (jaune, lu à 405 nm)</span><i>+</i><span class="n">phosphate</span></div>
+<p>Plus il y a de PAL, plus le jaune apparaît <b>vite</b>. On suit donc l’absorbance à <b>405 nm</b> et on transforme sa vitesse d’augmentation en activité grâce à <b>Beer-Lambert</b> (A = ε × ℓ × C).</p>
+<div class="fx-table"><table><thead><tr><th>Le réactif</th><th>Il sert à</th></tr></thead><tbody>
+<tr><td>Tampon alcalin (Tris, pH 8,3 à 10)</td><td>la PAL travaille à pH basique (d’où son nom) et le PNP n’est jaune qu’en milieu basique</td></tr>
+<tr><td>PNPP en excès (150 mM)</td><td>substrat <b>saturant</b> : la vitesse ne dépend plus que de la quantité d’enzyme</td></tr>
+<tr><td>Mg²⁺ (et Zn²⁺ dans l’enzyme)</td><td>cofacteurs : sans eux, pas d’activité</td></tr>
+<tr><td>NaOH (méthode 2 points)</td><td><b>arrête</b> la réaction (pH trop haut, l’enzyme est dénaturée) et fait virer tout le PNP au jaune</td></tr>
+</tbody></table></div>
+<h4>Pourquoi on dose la PAL en clinique</h4>
+<ul><li>Elle augmente dans les <b>cholestases</b> (bile qui ne s’écoule plus : calcul, tumeur), avec la <b>GGT</b>.</li><li>Elle augmente quand l’<b>os</b> se fabrique beaucoup : croissance de l’enfant, maladie de Paget, métastases osseuses, rachitisme.</li><li>Elle est haute à la fin de la <b>grossesse</b> (PAL du placenta).</li><li>Valeurs usuelles chez l’adulte : à peu près <b>40 à 130 U/L</b> (ça dépend de la technique et du labo).</li></ul>`,
+      },
+      {
+        id: 'unites', title: '2. Les unités d’activité',
+        html: `<p>Une activité enzymatique, c’est une <b>quantité de substrat transformée par unité de temps</b>, pas une concentration de protéine.</p>
+<div class="fx-two"><div class="fx-col up"><p class="fx-head">Unité internationale</p><p class="fx-hor">1 U</p><p>= 1 <b>µmol</b> de substrat transformé par <b>minute</b></p><p class="fx-arr">dans le sang : U/L</p></div>
+<div class="fx-col down"><p class="fx-head">Unité du système international</p><p class="fx-hor">1 kat</p><p>= 1 <b>mol</b> transformée par <b>seconde</b></p><p class="fx-arr">1 U = 16,67 nkat</p></div></div>
+<p class="fx-tip">💡 Ici, 1 PNPP coupé = 1 PNP formé. Donc compter les µmol de PNP qui apparaissent par minute, c’est compter les U de PAL.</p>
+<div class="fx-trap"><b>⚠ Le facteur 10⁶.</b> Beer-Lambert te donne des <b>mol</b>/L. Pour passer en <b>µmol</b>/L (donc en U/L), tu multiplies par 10⁶. C’est l’oubli le plus fréquent.</div>`,
+      },
+      {
+        id: 'cinetique', title: '3. Méthode cinétique continue (la plus juste)',
+        html: `<p>On met le substrat et le tampon dans la cuve, on ajoute l’échantillon, et le spectro <b>mesure l’absorbance en continu</b> pendant quelques minutes. Il donne directement la <b>pente ΔA/min</b>.</p>
+<div class="fx-fig">${kinSvg()}</div>
+<p class="fx-cap">On garde seulement la partie <b>droite</b> du début : c’est la <b>vitesse initiale</b>. Si la courbe s’aplatit, le substrat s’épuise et la pente est fausse : on <b>dilue</b> l’échantillon et on recommence.</p>
+<h4>La formule</h4>
+<div class="fx-formula">Activité (U/L) = (ΔA/min) ÷ (ε × ℓ) × 10⁶ × (Vt ÷ Ve) × Fd</div>
+<ul><li><b>ε</b> = 17 000 L.mol⁻¹.cm⁻¹ (valeur du TP, à reprendre de l’énoncé), <b>ℓ</b> = 1 cm.</li><li><b>Vt</b> = volume total dans la cuve, <b>Ve</b> = volume d’échantillon.</li><li><b>Fd</b> = facteur de dilution de l’échantillon, s’il a été dilué avant.</li></ul>
+<h4>Exemple du TP</h4>
+<div class="fx-steps">
+<div><b>1</b><span>Cuve : 0,9 mL de tampon + 0,1 mL de PNPP + <b>0,020 mL</b> d’échantillon → Vt = <b>1,020 mL</b>, donc Vt ÷ Ve = 1,020 ÷ 0,020 = <b>51</b>.</span></div>
+<div><b>2</b><span>Le spectro donne ΔA/min = <b>0,1739</b>.</span></div>
+<div><b>3</b><span>0,1739 ÷ 17 000 × 10⁶ × 51 = <b>521,7 U/L</b> dans l’échantillon mis dans la cuve.</span></div>
+<div><b>4</b><span>S’il avait été dilué au 1/4 avant, il faudrait encore × 4 → <b>2 087 U/L</b> dans le sérum de départ.</span></div>
+</div>
+<p class="fx-tip">💡 Le prof veut l’<b>expression littérale</b> d’abord (la formule avec les lettres), puis l’application numérique avec l’unité.</p>`,
+      },
+      {
+        id: 'deuxpoints', title: '4. Méthode en 2 points (temps fixe)',
+        html: `<p>Ici on <b>arrête</b> la réaction au bout d’un temps fixé, et on lit une seule absorbance par cuve. Plus rapide pour beaucoup d’échantillons, mais moins juste.</p>
+<div class="fx-steps">
+<div><b>1</b><span>Dans 4 cuves (1 blanc + 3 essais) : 0,9 mL de tampon + 0,1 mL de PNPP.</span></div>
+<div><b>2</b><span><b>Blanc</b> : on met d’abord 0,5 mL de NaOH, <i>puis</i> 20 µL d’échantillon. L’enzyme est tuée avant d’avoir travaillé, donc le blanc contient tout sauf la réaction.</span></div>
+<div><b>3</b><span><b>Essais</b> : 20 µL d’échantillon, on mélange et on lance le chrono.</span></div>
+<div><b>4</b><span>Au bout de <b>4 min</b> pile : 0,5 mL de NaOH dans chaque essai pour arrêter. On lit à 405 nm contre le blanc.</span></div>
+</div>
+<div class="fx-formula">Activité (U/L) = (ΔA ÷ t) ÷ (ε × ℓ) × 10⁶ × (Vt ÷ Ve) × Fd</div>
+<p>Vt contient maintenant le NaOH : 0,9 + 0,1 + 0,020 + 0,5 = <b>1,520 mL</b>, donc Vt ÷ Ve = <b>76</b>.</p>
+<p>Exemple : moyenne des 3 essais = (0,141 + 0,100 + 0,086) ÷ 3 = <b>0,109</b> en 4 min → 0,109 ÷ 4 = 0,0273 par min → 0,0273 ÷ 17 000 × 10⁶ × 76 = <b>≈ 122 U/L</b>.</p>
+<div class="fx-trap"><b>⚠ Trois pièges.</b><br>① Penser à <b>diviser par le temps</b> (4 min) : l’activité est une vitesse.<br>② Compter le <b>NaOH dans Vt</b> (76 et pas 51).<br>③ « 10 µL d’échantillon + 30 µL de tampon », c’est une dilution au <b>1/4</b> (10 sur 40 au total), pas au 1/10.</div>
+<div class="fx-cmp"><div><h5>Cinétique continue</h5><ul class="fx-check"><li class="ok">on voit si la vitesse reste constante</li><li class="ok">le temps est géré par le spectro</li><li class="no">plus long, un échantillon à la fois</li></ul></div>
+<div><h5>2 points</h5><ul class="fx-check"><li class="ok">rapide, beaucoup d’échantillons</li><li class="no">on suppose que la vitesse est restée constante sans le vérifier</li><li class="no">décalage de temps entre les cuves = erreur</li></ul></div></div>`,
+      },
+      {
+        id: 'mm', title: '5. Pourquoi le substrat doit être en excès (Michaelis-Menten)',
+        html: `<p>La vitesse d’une enzyme dépend de la quantité de substrat. Quand le substrat est <b>saturant</b>, toutes les enzymes travaillent à fond : la vitesse atteint <b>Vmax</b>, et Vmax est <b>proportionnelle à la quantité d’enzyme</b>. C’est exactement ce qu’on veut mesurer.</p>
+<div class="fx-fig">${mmSvg()}</div>
+<div class="fx-formula">v = Vmax × [S] ÷ (Km + [S])</div>
+<ul><li><b>Km</b> = la concentration de substrat qui donne la moitié de Vmax. Petit Km = l’enzyme a beaucoup d’<b>affinité</b> pour son substrat.</li><li>Règle pratique : on met <b>[S] ≥ 10 × Km</b> pour être presque à Vmax.</li><li>On dit que la réaction est <b>d’ordre 0</b> par rapport au substrat : la pente ne dépend plus de [S].</li></ul>
+<h4>La droite de Lineweaver-Burk (si on te demande Km et Vmax)</h4>
+<div class="fx-formula">1/v = (Km/Vmax) × 1/[S] + 1/Vmax</div>
+<p>On trace 1/v en fonction de 1/[S] : on obtient une droite. Elle coupe l’axe vertical à <b>1/Vmax</b> et l’axe horizontal à <b>−1/Km</b>.</p>
+<h4>Les inhibiteurs</h4>
+<div class="fx-table"><table><thead><tr><th>Type</th><th>Km</th><th>Vmax</th><th>Exemple pour la PAL</th></tr></thead><tbody>
+<tr><td>Compétitif (se met à la place du substrat)</td><td>augmente</td><td>ne change pas</td><td>le <b>phosphate</b>, produit de la réaction</td></tr>
+<tr><td>Non compétitif (se fixe ailleurs)</td><td>ne change pas</td><td>diminue</td><td>—</td></tr>
+<tr><td>Incompétitif (se fixe au complexe ES)</td><td>diminue</td><td>diminue</td><td><b>L-phénylalanine</b> sur la PAL intestinale et placentaire</td></tr>
+<tr><td>Chélateur de cofacteur</td><td colspan="2">activité perdue</td><td><b>EDTA</b> (capte Zn²⁺ et Mg²⁺) : pas de tube EDTA pour doser la PAL</td></tr>
+</tbody></table></div>`,
+      },
+      {
+        id: 'qualite', title: '6. Le suivi analytique : tes résultats sont-ils fiables ?',
+        html: `<p>Faire le dosage en <b>triplicat</b> sert à vérifier qu’on retombe sur la même valeur. On calcule la moyenne, l’écart-type et le <b>coefficient de variation (CV)</b>.</p>
+<div class="fx-formula">CV (%) = écart-type ÷ moyenne × 100</div>
+<h4>Exemple avec les 3 essais du TP</h4>
+<div class="fx-steps">
+<div><b>1</b><span>Moyenne : (0,141 + 0,100 + 0,086) ÷ 3 = <b>0,109</b>.</span></div>
+<div><b>2</b><span>Écarts à la moyenne : +0,032 ; −0,009 ; −0,023. Au carré et additionnés : 0,00163. Divisé par (n − 1) = 2, puis racine : écart-type ≈ <b>0,029</b>.</span></div>
+<div><b>3</b><span>CV = 0,029 ÷ 0,109 × 100 ≈ <b>26 %</b>. Beaucoup trop : en biochimie, on vise en général <b>moins de 5 %</b>.</span></div>
+</div>
+<h4>D’où viennent ces écarts ? (la partie « analyse critique »)</h4>
+<ul><li><b>Décalage de temps</b> entre les cuves : si on ajoute le NaOH à 4 min 10 dans une cuve et à 4 min 40 dans une autre, elles n’ont pas réagi le même temps.</li><li>Pipetage de petits volumes (20 µL) : une bulle = une grosse erreur.</li><li>Mélange insuffisant, température qui varie (cuve froide sortie de la glace).</li></ul>
+<p><b>Améliorations</b> : démarrer les cuves avec un décalage fixe (par exemple 30 s) et les arrêter avec le même décalage, allonger un peu le temps de réaction, pré-incuber les réactifs à 37 °C, utiliser des pipettes adaptées, ou passer à la méthode cinétique.</p>
+<div class="fx-table"><table><thead><tr><th>Mot du cours</th><th>Ce que ça veut dire</th></tr></thead><tbody>
+<tr><td>Répétabilité</td><td>même manip, même jour, même personne : on retrouve la même valeur ?</td></tr>
+<tr><td>Reproductibilité</td><td>jours, personnes ou appareils différents : on retrouve la même valeur ?</td></tr>
+<tr><td>Justesse</td><td>la moyenne tombe-t-elle sur la <b>vraie</b> valeur (sérum de contrôle de valeur connue) ?</td></tr>
+<tr><td>Linéarité</td><td>jusqu’à quelle activité la pente reste droite ; au-delà on dilue</td></tr>
+<tr><td>Blanc réactif</td><td>corrige le PNPP qui se coupe un peu tout seul et la couleur propre du sérum</td></tr>
+</tbody></table></div>
+<h4>La carte de contrôle</h4>
+<div class="fx-fig">${ljSvg()}</div>
+<p class="fx-cap">Chaque jour on dose un <b>sérum de contrôle</b> et on place sa valeur. Tant qu’on reste entre moyenne ± 2 écarts-types, la série est acceptée. Un point au-delà de ± 3 écarts-types : on <b>rejette</b> la série et on cherche l’erreur.</p>`,
+      },
+      {
+        id: 'checklist', title: '7. Checklist de la veille',
+        html: `<ul class="fx-todo">
+<li>Je sais écrire la réaction <b>PNPP → PNP (jaune, 405 nm) + phosphate</b> catalysée par la PAL.</li>
+<li>Je sais que <b>1 U = 1 µmol/min</b> et que 1 U = 16,67 nkat.</li>
+<li>Je sais écrire <b>Activité = ΔA/min ÷ (ε ℓ) × 10⁶ × Vt/Ve × Fd</b> et je n’oublie pas le 10⁶.</li>
+<li>Je sais retrouver <b>Vt/Ve = 51</b> (cinétique) et <b>76</b> (2 points, avec le NaOH).</li>
+<li>Je sais pourquoi on prend la <b>vitesse initiale</b> et un <b>substrat en excès</b> (Michaelis-Menten, ordre 0).</li>
+<li>Je sais le rôle du <b>blanc</b> et du <b>NaOH</b>.</li>
+<li>Je sais calculer un <b>CV</b> et critiquer un protocole (décalage de temps, pipetage, température).</li>
+<li>Je connais 2 causes de <b>PAL haute</b> : cholestase et os (croissance, Paget, métastases).</li>
+<li>J’ai ma <b>calculatrice</b> 🧮.</li></ul>`,
+      },
+    ],
+  },
 ];
 
 /* ───────── Schémas (SVG statiques, couleurs via variables CSS) ───────── */
@@ -241,4 +362,44 @@ ${[0, 6, 12, 24].map((h) => `<text x="${x(h)}" y="240" text-anchor="middle">${h}
 <path d="${pts(S)}" class="fx-l3"/><text x="${x(24) + 6}" y="${y(45) + 14}" class="fx-lab">hypo secondaire</text>
 <path d="${pts(P)}" class="fx-l2"/><text x="${x(24) + 6}" y="${y(12) + 4}" class="fx-lab">hypo primitive</text>
 <text x="${x(0)}" y="257" class="fx-lab">↑ injection de TSH à 0 h</text></svg>`;
+}
+
+function kinSvg() {
+  const x = (t) => 50 + t * 95, y = (a) => 210 - a * 880;
+  const curve = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4].map((t) => [t, t <= 2.2 ? 0.1739 * t / 2.2 * 0.85 : 0.1478 + (0.2 - 0.1478) * (1 - Math.exp(-(t - 2.2) * 1.2))]);
+  const d = curve.map(([t, a], i) => `${i ? 'L' : 'M'}${x(t).toFixed(0)} ${y(a).toFixed(0)}`).join(' ');
+  return `<svg viewBox="0 0 480 250" role="img" aria-label="Absorbance à 405 nm en fonction du temps : elle augmente en ligne droite au début, c'est la vitesse initiale, puis s'aplatit quand le substrat s'épuise">
+<g class="fx-ax">${[0, 0.05, 0.1, 0.15, 0.2].map((a) => `<line x1="50" x2="440" y1="${y(a)}" y2="${y(a)}"/><text x="42" y="${y(a) + 4}" text-anchor="end">${String(a).replace('.', ',')}</text>`).join('')}
+${[0, 1, 2, 3, 4].map((t) => `<text x="${x(t)}" y="232" text-anchor="middle">${t}</text>`).join('')}<text x="250" y="248" text-anchor="middle">temps (min)</text><text x="8" y="14">A (405 nm)</text></g>
+<path d="${d}" class="fx-l1"/>
+<line x1="${x(0)}" y1="${y(0)}" x2="${x(2.6)}" y2="${y(0.1739 * 2.6 / 2.2 * 0.85)}" class="fx-lim"/>
+<text x="${x(0.15)}" y="${y(0.13)}" class="fx-lab b">partie droite = vitesse initiale</text>
+<text x="${x(0.15)}" y="${y(0.13) + 16}" class="fx-lab">pente = ΔA/min</text>
+<text x="${x(3)}" y="${y(0.2) - 10}" class="fx-lab warn" text-anchor="middle">s’aplatit : substrat épuisé</text></svg>`;
+}
+
+function mmSvg() {
+  const x = (s) => 50 + s * 38, y = (v) => 210 - v * 170, Km = 1, V = 1;
+  const d = Array.from({ length: 41 }, (_, i) => i * 0.25).map((s, i) => `${i ? 'L' : 'M'}${x(s).toFixed(1)} ${y(V * s / (Km + s)).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 480 250" role="img" aria-label="Courbe de Michaelis-Menten : la vitesse augmente avec la concentration de substrat puis plafonne à Vmax ; Km est la concentration qui donne la moitié de Vmax">
+<g class="fx-ax"><line x1="50" x2="440" y1="${y(0)}" y2="${y(0)}"/><line x1="50" x2="50" y1="${y(0)}" y2="20"/><text x="250" y="238" text-anchor="middle">[S] (substrat)</text><text x="8" y="14">vitesse v</text></g>
+<line x1="50" x2="440" y1="${y(1)}" y2="${y(1)}" class="fx-lim"/><text x="438" y="${y(1) - 6}" text-anchor="end" class="fx-lab b">Vmax</text>
+<line x1="50" x2="${x(1)}" y1="${y(0.5)}" y2="${y(0.5)}" class="fx-l2"/><line x1="${x(1)}" x2="${x(1)}" y1="${y(0.5)}" y2="${y(0)}" class="fx-l2"/>
+<text x="56" y="${y(0.5) - 6}" class="fx-lab">Vmax/2</text><text x="${x(1)}" y="${y(0) + 16}" text-anchor="middle" class="fx-lab b">Km</text>
+<path d="${d}" class="fx-l1"/>
+<rect x="${x(6)}" y="${y(0.98) - 4}" width="${x(10) - x(6)}" height="${y(0.8) - y(0.98) + 8}" rx="8" fill="none" class="fx-l3"/>
+<text x="${x(8)}" y="${y(0.8) + 22}" text-anchor="middle" class="fx-lab b">zone du dosage : [S] ≥ 10 × Km</text></svg>`;
+}
+
+function ljSvg() {
+  const vals = [0.3, -0.8, 1.1, 0.2, -1.4, 0.6, 1.8, -0.4, 2.4, 0.1, -0.9, 3.3, 0.5];
+  const x = (i) => 84 + i * 28, y = (z) => 125 - z * 30;
+  const lines = [[3, 'fx-lim', '+3 s'], [2, 'fx-l2', '+2 s'], [0, 'fx-l3', 'moyenne'], [-2, 'fx-l2', '−2 s'], [-3, 'fx-lim', '−3 s']];
+  return `<svg viewBox="0 0 480 250" role="img" aria-label="Carte de contrôle de Levey-Jennings : les valeurs du sérum de contrôle restent entre plus ou moins 2 écarts-types sauf un point au-delà de 2 et un point au-delà de 3 écarts-types, qui fait rejeter la série">
+${lines.map(([z, c, t]) => `<line x1="76" x2="440" y1="${y(z)}" y2="${y(z)}" class="${c}"/><text x="70" y="${y(z) + 4}" text-anchor="end" class="fx-lab">${t}</text>`).join('')}
+<path d="${vals.map((z, i) => `${i ? 'L' : 'M'}${x(i)} ${y(z)}`).join(' ')}" class="fx-l1" style="stroke-width:2"/>
+${vals.map((z, i) => `<circle cx="${x(i)}" cy="${y(z)}" r="4" class="fx-pt"/>`).join('')}
+<text x="${x(8)}" y="${y(2.4) - 10}" text-anchor="middle" class="fx-lab">alerte</text>
+<text x="${x(11)}" y="${y(3.3) - 10}" text-anchor="middle" class="fx-lab warn">rejet</text>
+<text x="250" y="240" text-anchor="middle" class="fx-lab">jours (un sérum de contrôle par série)</text></svg>`;
 }

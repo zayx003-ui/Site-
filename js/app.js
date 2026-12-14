@@ -6,20 +6,23 @@ import { APP, VIEW_META } from './config.js';
 import { renderDashboard } from './dashboard.js';
 import { renderPlanning, openEvent, jumpToDay, resetPlanning, setPlanningSearch } from './calendar.js';
 import { ensureSpace } from './cosmos.js';
+import { warpJump } from './extras4.js';
+import { installJarEgg } from './jar.js';
 import { setTeamEnabled } from './config.js';
 import { splitKey, GID } from './data.js';
 import { renderNotes, openResource, filterUE } from './grades.js';
 import { renderStats } from './statistics.js';
 import { renderSimulator, simFor } from './simulator.js';
 import { renderSettings } from './settings.js';
-import { renderRevisions } from './revisions.js';
+import { renderRevisions, openFiche } from './revisions.js';
+import { renderStage, renderTools } from './perso.js';
 import { installSfx, canGlyph } from './extras.js';
-import { renderWidget } from './extras2.js';
+import { renderWidget, shareCard } from './extras2.js';
 import { openSearch } from './search.js';
 import { exportGradesCSV, printReport } from './exports.js';
 import { btn } from './components.js';
 
-const PAGES = { dashboard: renderDashboard, planning: renderPlanning, notes: renderNotes, stats: renderStats, sim: renderSimulator, revisions: renderRevisions, settings: renderSettings, widget: (host, c) => { clear(host); renderWidget(host, c, canGlyph); } };
+const PAGES = { dashboard: renderDashboard, planning: renderPlanning, notes: renderNotes, stats: renderStats, sim: renderSimulator, revisions: renderRevisions, stage: renderStage, outils: renderTools, settings: renderSettings, widget: (host, c) => { clear(host); renderWidget(host, c, canGlyph); } };
 let cleanup = null, refreshing = false;
 
 /* ───────── Navigation ───────── */
@@ -31,6 +34,7 @@ function viewFromURL() {
 export function go(view, { push = true, scroll = true } = {}) {
   if (!VIEWS.includes(view)) view = 'dashboard';
   const changed = view !== state.view;
+  if (changed && state.view) warpJump();
   state.view = view;
   if (push) { try { if (changed || !viewFromURL()) history.pushState({ v: view }, '', urlFor(view)); } catch { /* file:// ou contexte restreint */ } }
   render();
@@ -64,6 +68,7 @@ function openSearchDialog() {
     openEvent: (ev) => openEvent(ev, { goNotes }),
     room: (room) => { resetPlanning(); setPlanningSearch(room); jumpToDay(todayStr(), 'list'); go('planning'); },
     resource: (code) => goNotes(code),
+    fiche: (id, sec) => { openFiche(id, sec); go('revisions'); },
     ue: (ue) => { filterUE(ue); go('notes'); },
     go,
   });
@@ -152,10 +157,11 @@ function buildShell() {
   $('#btn-theme').addEventListener('click', toggleTheme);
   $('#btn-settings').addEventListener('click', () => go('settings'));
   updateThemeIcon();
+  installJarEgg();
 }
 function updateNav() {
   document.querySelectorAll('.nav-item[data-view], .tab[data-view]').forEach((a) => { const on_ = a.dataset.view === state.view; a.classList.toggle('on', on_); if (on_) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  const more = $('#tab-more'); if (more) more.classList.toggle('on', state.view === 'stats' || state.view === 'revisions' || state.view === 'settings');
+  const more = $('#tab-more'); if (more) more.classList.toggle('on', ['stats', 'revisions', 'stage', 'outils', 'settings'].includes(state.view));
   updateThemeIcon();
 }
 function isDark() { const t = state.prefs.theme; return t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); }
@@ -171,7 +177,7 @@ function openMore() {
   const row = (ic, label, fn) => h('button', { type: 'button', class: 'more-item', onclick: () => { api.close(); fn(); } }, icon(ic, 20), h('span', null, label), icon('chevR', 16));
   const api = openModal({
     title: 'Plus', content: h('div', { class: 'more-list' },
-      row('chart', 'Statistiques', () => go('stats')), row('book', 'Révisions (anciens partiels)', () => go('revisions')), row('search', 'Rechercher', () => openSearchDialog()), row('refresh', 'Actualiser les données', () => doRefresh()),
+      row('chart', 'Statistiques', () => go('stats')), row('book', 'Révisions (fiches et QCM)', () => go('revisions')), row('flask', 'Stage au TAGC', () => go('stage')), row('star', 'Carte de résultats (story)', () => { if (state.grades.status === 'ok') shareCard(state.grades.model); }), row('calc', 'Outils labo', () => go('outils')), row('search', 'Rechercher', () => openSearchDialog()), row('refresh', 'Actualiser les données', () => doRefresh()),
       row('download', 'Exporter mes notes (CSV)', exportGradesCSV), row('print', 'Imprimer le relevé (PDF)', printReport), row('sliders', 'Paramètres', () => go('settings'))),
   });
 }

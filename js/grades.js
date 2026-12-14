@@ -7,7 +7,8 @@ import { histogram } from './math.js';
 import { fmtNum, fmtDate, fmtDateShort, cap, norm, plural, todayKey, fmtDateTimeMs, dayDiff } from './util.js';
 import { card, emptyState, errorState, gradeChip, pageHead, segmented, statCard, ueVar, dataNote, btn, iconBtn, badge } from './components.js';
 import { gauge, hbars, rangeRow, rangeLegend, histogramChart, lineChart, progressMatrix } from './charts.js';
-import { upcomingExams } from './calendar.js';
+import { upcomingExams, calEvents } from './calendar.js';
+import { s4Card } from './perso.js';
 import { isFresh, newBadge, rankBadge, canGlyph, computeFresh } from './extras.js';
 import { printReport } from './exports.js';
 import { shareCard } from './extras2.js';
@@ -192,6 +193,7 @@ export function renderNotes(el, c) {
   const pc = promoCard(m);
   host.appendChild(h('div', { class: 'grid-2' }, distributionCard(m), pc || card('Mes meilleures et moins bonnes moyennes', bestWorst(m), { ic: 'trend' })));
   host.appendChild(resourceList(m));
+  { const s4 = state.cal.status === 'ok' ? s4Card(calEvents()) : null; if (s4) host.appendChild(s4); }
   const upd = m.lastDate ? `Dernière note datée : ${fmtDate(m.lastDate, { day: 'numeric', month: 'long', year: 'numeric' })}. ` : '';
   host.appendChild(h('p', { class: 'foot-note muted small' }, `${upd}Consulté le ${fmtDateTimeMs(g.at)}. Les dates des notes sont celles des relevés.`));
   if (state.params.r && !state.params._done) { state.params._done = true; const t = host.querySelector('#res-' + state.params.r.replace(/\W/g, '')); if (t) setTimeout(() => t.scrollIntoView({ block: 'center' }), 50); }

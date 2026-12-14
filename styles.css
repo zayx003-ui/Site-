@@ -1083,3 +1083,100 @@ body{transition:background-color .35s}
 .qcm-q.good .qcm-why{color:var(--ok)}
 .qcm-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
 .qcm-score{font-size:15px}.qcm-score b{font-size:26px;letter-spacing:-.03em}
+/* ───── Taille du texte, activités perso, stage, outils, fait du jour ───── */
+html[data-fs=s] .app{zoom:.92}html[data-fs=l] .app{zoom:1.1}html[data-fs=xl] .app{zoom:1.22}
+.t-perso{--tc:#B9A7FF}.t-stage{--tc:#7EE0B5}
+[data-look=cosmos] .t-perso{--tc:#8B8B93}[data-look=cosmos] .t-stage{--tc:#D4D4D8}
+.tg-ev.t-perso{border-style:dashed}
+.st-check{list-style:none;display:flex;flex-direction:column;gap:4px;margin:0;padding:0}
+.st-check label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;border:1px solid var(--border);cursor:pointer}
+.st-check input{width:18px;height:18px;margin-top:2px;accent-color:var(--text);flex:none}
+.st-check input:checked+span{text-decoration:line-through;color:var(--muted)}
+.tl{display:flex;flex-direction:column;gap:10px}
+.tl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tl-f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.tl-f .input{width:100%}
+.tl-out{padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--border);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.tl-out .ok{color:var(--ok)}.tl-out .warn{color:var(--bad)}
+@media (max-width:480px){.tl-grid{grid-template-columns:1fr}}
+.fact-card{display:flex;flex-direction:column;gap:4px;padding:14px 18px;border-radius:20px;border:1px solid var(--border);background:var(--card)}
+.fact-k{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.fact-card p{font-size:clamp(16px,1.8vw,19px);font-weight:600;letter-spacing:-.01em;line-height:1.35}
+[data-look=cosmos] .fact-card{background:rgba(9,9,11,.8)}
+/* ───── Saut en hyperespace ───── */
+@keyframes cxJumpIn{0%{opacity:0;transform:scale(.965);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
+html.cx-jump #main{animation:cxJumpIn .55s cubic-bezier(.2,.8,.2,1) both}
+/* ───── Canettes réalistes ───── */
+.can-real .can-body{fill:rgba(255,255,255,.07);stroke:none}
+.can-real .can-surface{fill:var(--cf);filter:brightness(1.18)}
+.can-real .can-metal{stroke:rgba(0,0,0,.35);stroke-width:.6}
+.can-real .can-lid-in{fill:none;stroke:rgba(0,0,0,.35);stroke-width:.8}
+.can-real .can-hole{fill:#2b2b30}.can-real .can-rivet{fill:#bdbdc3;stroke:rgba(0,0,0,.4);stroke-width:.4}
+.can-real .can-pull rect{stroke:rgba(0,0,0,.35);stroke-width:.5}
+.can-real .can-outline{fill:none;stroke:rgba(255,255,255,.45)!important;stroke-width:1!important}
+.can-real .can-ten{stroke:rgba(0,0,0,.45);stroke-width:1;stroke-dasharray:3 3}
+.can-real .can-goal{stroke:#000;stroke-width:1.2;stroke-dasharray:1.5 2.5}
+.can-real .can-scale line{stroke:currentColor;stroke-width:1}.can-real .can-scale text{fill:currentColor;font-size:6.5px;font-weight:700;opacity:.8}
+.can-real .can-bubble{fill:rgba(255,255,255,.65)}
+[data-look=cosmos] .can-real .can-bubble{fill:rgba(0,0,0,.35)}
+:root:not([data-look=cosmos])[data-theme=light] .can-real .can-body{fill:rgba(0,0,0,.05)}
+:root:not([data-look=cosmos])[data-theme=light] .can-real .can-outline{stroke:rgba(0,0,0,.35)!important}
+.can-real{filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.can{position:relative}
+.can.fizz .can-svg{animation:canShake .5s ease-in-out 3,canGlow 2s ease-in-out infinite}
+@keyframes canShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes canGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,255,255,0))}50%{filter:drop-shadow(0 0 12px rgba(255,255,255,.55))}}
+.can-fizz{position:absolute;left:50%;top:-4px;width:40px;height:40px;transform:translateX(-50%);pointer-events:none}
+.can-fizz i{position:absolute;bottom:0;width:6px;height:6px;border-radius:50%;border:1.5px solid currentColor;opacity:0;animation:fizzUp 1.6s ease-out infinite}
+.can-fizz i:nth-child(1){left:4px;animation-delay:0s}.can-fizz i:nth-child(2){left:14px;animation-delay:.3s;width:4px;height:4px}.can-fizz i:nth-child(3){left:22px;animation-delay:.6s}.can-fizz i:nth-child(4){left:30px;animation-delay:.9s;width:5px;height:5px}.can-fizz i:nth-child(5){left:10px;animation-delay:1.2s;width:3px;height:3px}
+@keyframes fizzUp{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+@media (prefers-reduced-motion: reduce){.can.fizz .can-svg,.can-fizz i,.can.mood-joy .can-face{animation:none}}
+/* ───── XP / niveaux ───── */
+.xp-card{display:flex;gap:16px;align-items:center;padding:16px 18px;border-radius:22px;border:1px solid var(--border);background:var(--card)}
+[data-look=cosmos] .xp-card{background:rgba(9,9,11,.82)}
+.xp-lv{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:74px;height:74px;border-radius:50%;background:var(--text);color:var(--bg);box-shadow:0 0 40px rgba(255,255,255,.15)}
+.xp-n{font-size:30px;font-weight:800;line-height:1}.xp-k{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.xp-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.xp-name{font-weight:700;font-size:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.xp-streak{font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid var(--border-strong)}
+.xp-bar{height:10px;border-radius:99px;background:var(--card2);border:1px solid var(--border);overflow:hidden}.xp-bar i{display:block;height:100%;background:var(--text);border-radius:99px}
+.xp-ch{font-size:14px}.xp-ch.ok{color:var(--ok)}
+.xp-help{margin-top:-6px}
+/* ───── Flashcards ───── */
+.fx-mode{display:flex;justify-content:center}
+.fc-wrap{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.fc-boxes{display:flex;gap:6px;flex-wrap:wrap}
+.fc-b{display:flex;flex-direction:column;align-items:center;padding:6px 10px;border-radius:12px;border:1px solid var(--border);font-size:11.5px;color:var(--muted);min-width:60px}.fc-b b{font-size:18px;color:var(--text)}
+.fc{perspective:1200px;background:none;border:0;padding:0;width:100%;min-height:240px;color:var(--text);font:inherit;text-align:center}
+.fc-in{position:relative;display:block;width:100%;min-height:240px;transition:transform .55s cubic-bezier(.3,.9,.3,1);transform-style:preserve-3d}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:22px;border-radius:22px;border:1px solid var(--border-strong);background:var(--card2);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fc-face b{font-size:clamp(17px,2.2vw,21px);line-height:1.35}.fc-face small{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.fc-back{transform:rotateY(180deg);border-color:var(--ok)}.fc-back span{color:var(--muted);font-size:14px;line-height:1.45}
+.fc-act{display:flex;gap:10px;justify-content:center}.fc-act .btn{min-width:140px;justify-content:center}
+@media (prefers-reduced-motion: reduce){.fc-in{transition:none}}
+/* ───── Constellation ───── */
+.cs-wrap{overflow-x:auto}.cs-svg{display:block;width:100%;min-width:480px;height:auto}
+.cs-line{fill:none;stroke:var(--border-strong);stroke-width:1;stroke-dasharray:3 4}
+.cs-core{fill:var(--text);filter:drop-shadow(0 0 5px rgba(255,255,255,.7))}.cs-star.warn .cs-core{filter:drop-shadow(0 0 5px rgba(255,107,107,.7))}
+.cs-star.warn .cs-core{fill:var(--bad)}.cs-star.off .cs-core{fill:var(--muted)}
+.cs-star{animation:twinkle var(--tw) ease-in-out var(--dl) infinite;transform-box:fill-box;transform-origin:center;outline:none}
+.cs-star:focus .cs-core,.cs-star:hover .cs-core{stroke:var(--text);stroke-width:2}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.55}}
+.cs-lab{fill:var(--text);font-size:15px;font-weight:800;letter-spacing:-.02em}.cs-avg{fill:var(--muted);font-size:12px;font-weight:600}
+@media (prefers-reduced-motion: reduce){.cs-star{animation:none}}
+.s4-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.s4-list li{display:flex;flex-direction:column;padding:8px 12px;border-radius:12px;border:1px solid var(--border)}
+.s4-list b{font-size:13px}.s4-list span{font-weight:600}
+/* Les notes sous les canettes ne se chevauchent plus sur petit écran */
+.can{min-width:0;max-width:100%}
+.can-v,.can-n{max-width:100%;white-space:nowrap;box-sizing:border-box}
+.cx-orbit .can-v{font-size:clamp(12px,3.4vw,22px);padding:3px clamp(4px,1vw,8px) 2px;border-radius:10px}
+.cx-orbit .can-n{font-size:clamp(9.5px,2.6vw,12px);padding:1px clamp(4px,1vw,8px)}
+@media (max-width:420px){.cx-orbit{gap:4px}.cx-orbit .can-v{font-size:clamp(11px,3.3vw,14px);letter-spacing:-.03em}}
+/* ───── Easter egg : bocal à étoiles ───── */
+.jar-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.jar-cv{width:min(100%,420px);height:min(62vh,480px);touch-action:none;cursor:grab;border-radius:20px;background:radial-gradient(circle at 50% 45%,#16161b,#000 70%)}
+.jar-cv:active{cursor:grabbing}
+.jar-hint{font-size:12.5px;color:var(--muted);text-align:center}
+.jar-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}

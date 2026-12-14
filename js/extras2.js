@@ -1,4 +1,6 @@
 // 2e série d'améliorations : courbe de progression, ressource « danger », succès, mascotte,
+import { xpStats } from './extras4.js';
+import { FICHES } from './fiches-data.js';
 // décor de saison, fond animé au choix, carte à partager, mode widget.
 import { h, s as sv, icon, toast } from './dom.js';
 import { state, setPref } from './state.js';
@@ -61,8 +63,17 @@ export function dangerCard(m, ctx) {
 
 /* ───────── Succès / badges ───────── */
 const ACH_KEY = 'bc.ach';
+function fichesDone() { try { const d = store.json('bc.fiche', {}) || {}; return FICHES.some((f) => f.sections.every((s) => d[f.id]?.[s.id])); } catch (e) { return false; } }
+// « Remontée » : une UE qu'on a déjà vue sous 10 est maintenant à 10 ou plus (mémorisé sur l'appareil).
+function remontee(m) {
+  let low = {}; try { low = store.json('bc.uelow', {}) || {}; } catch (e) { low = {}; }
+  let won = !!low.__won;
+  m.ues.forEach((u) => { if (u.avg == null) return; if (u.avg < 10) low[u.ue] = 1; else if (low[u.ue]) won = true; });
+  low.__won = won; try { store.setJson('bc.uelow', low); } catch (e) { /* */ }
+  return won;
+}
 function achievements(m) {
-  const g = m.graded, vs = g.map((x) => x.ev.v);
+  const g = m.graded, vs = g.map((x) => x.ev.v), xs = xpStats();
   const above = (n) => vs.filter((v) => v >= n).length;
   const ueOk = m.ues.filter((u) => u.avg != null && u.avg >= 10).length;
   const beatPromo = g.filter((x) => x.ev.promo != null && x.ev.v > x.ev.promo).length;
@@ -78,6 +89,12 @@ function achievements(m) {
     ['🏆', 'Carton plein', 'Les 5 UE à 10 ou plus', ueOk === m.ues.length],
     ['🧪', 'Ressource bouclée', 'Toutes les notes d’une ressource', fullRes >= 1],
     ['📚', 'Vingt notes', '20 évaluations notées', g.length >= 20],
+    ['🎯', 'QCM parfait', 'Toutes les bonnes réponses à un QCM de fiche', (xs.perfect || 0) >= 1],
+    ['🔥', 'Sept jours de suite', 'Réviser 7 jours d’affilée', xs.streak >= 7 || (xs.bestStreak || 0) >= 7],
+    ['🃏', 'Cent cartes', 'Retourner 100 flashcards', (xs.fcTotal || 0) >= 100],
+    ['🚀', 'Niveau 5', 'Atteindre le niveau 5', xs.level.n >= 5],
+    ['🧠', 'Fiche maîtrisée', 'Toutes les parties d’une fiche cochées', fichesDone()],
+    ['📈', 'Remontée', 'Faire repasser une UE au-dessus de 10', remontee(m)],
   ].map(([e, t, d, ok]) => ({ e, t, d, ok }));
 }
 export function achievementsCard(m) {

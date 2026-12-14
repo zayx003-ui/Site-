@@ -144,7 +144,7 @@ export function classify(title) {
   if (/autonomie/i.test(t)) return 'AUTO';
   return 'OTHER';
 }
-export const TYPE_LABEL = { CM: 'Cours magistral', TD: 'Travaux dirigés', TP: 'Travaux pratiques', EX: 'Examen', AUTO: 'Autonomie', OTHER: 'Autre', OFF: 'Congé', TT: 'Tiers temps' };
+export const TYPE_LABEL = { CM: 'Cours magistral', TD: 'Travaux dirigés', TP: 'Travaux pratiques', EX: 'Examen', AUTO: 'Autonomie', OTHER: 'Autre', OFF: 'Congé', TT: 'Tiers temps', PERSO: 'Activité perso', STAGE: 'Stage en laboratoire' };
 
 function cleanTitle(title, type, code) {
   let s = title.trim();

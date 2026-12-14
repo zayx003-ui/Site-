@@ -1,0 +1,43 @@
+# Chaque soir vers 20 h (heure de Paris en hiver) : notification ntfy s'il y a un partiel le lendemain.
+name: Rappel veille de partiel
+on:
+  schedule:
+    - cron: '3 19 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rappel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chercher les partiels de demain
+        env:
+          NTFY_TOPIC: biocampus-c2-hpycgdd3fjos
+        run: |
+          python3 - <<'PY'
+          import re, os, json, urllib.request
+          from datetime import datetime, timedelta, timezone
+          from zoneinfo import ZoneInfo
+          P = ZoneInfo('Europe/Paris')
+          t = open('ADECal.ics', encoding='utf-8', errors='replace').read().replace('\r\n', '\n').replace('\n ', '')
+          demain = (datetime.now(P) + timedelta(days=1)).date()
+          lignes = []
+          for e in re.findall(r'BEGIN:VEVENT\n.*?END:VEVENT', t, flags=re.S):
+              g = lambda k: (re.search(r'^' + k + r'[^:\n]*:(.*)$', e, flags=re.M) or [None, ''])[1].strip()
+              s = g('SUMMARY')
+              if not re.search(r'(?i)ecrit|écrit|examen|oraux|oral|partiel', s): continue
+              try: d = datetime.strptime(g('DTSTART')[:15], '%Y%m%dT%H%M%S').replace(tzinfo=timezone.utc).astimezone(P)
+              except Exception: continue
+              if d.date() != demain: continue
+              salle = g('LOCATION').replace('\\,', ',')
+              lignes.append((d, f"📝 {s} demain à {d.hour} h {d.minute:02d}" + (f" · {salle}" if salle else '')))
+          if not lignes:
+              print('Pas de partiel demain.')
+          else:
+              msg = '\n'.join(x for _, x in sorted(lignes)) + '\nTa fiche et son QCM t’attendent dans Révisions. Bon courage 💪'
+              req = urllib.request.Request('https://ntfy.sh/' + os.environ['NTFY_TOPIC'], data=msg.encode('utf-8'), method='POST',
+                  headers={'Title': 'Partiel demain', 'Tags': 'pencil', 'Priority': 'high', 'Click': 'https://zayx003-ui.github.io/Site-/?v=revisions'})
+              urllib.request.urlopen(req, timeout=20)
+              print('Rappel envoyé :', msg)
+          PY

@@ -19,9 +19,9 @@ export const ACCENTS = {
 };
 export const DEFAULT_PREFS = {
   theme: 'auto', start: 'dashboard', calView: 'week', timeFormat: '24', secondary: 'show',
-  density: 'comfortable', accent: 'peche', showPromo: true, showTT: false, offline: false, semStart: '', name: '', look2: 0, sound: false, fx: 'auto', look: 'cosmos',
+  density: 'comfortable', accent: 'peche', showPromo: true, showTT: false, offline: true, fontSize: 'm', persoEvents: true, semStart: '', name: '', look2: 0, sound: false, fx: 'auto', look: 'cosmos',
 };
-export const VIEWS = ['dashboard', 'planning', 'notes', 'stats', 'sim', 'revisions', 'settings', 'widget'];
+export const VIEWS = ['dashboard', 'planning', 'notes', 'stats', 'sim', 'revisions', 'stage', 'outils', 'settings', 'widget'];
 
 export const state = {
   key: '',
@@ -40,6 +40,7 @@ export function loadPrefs() {
   for (const k of Object.keys(DEFAULT_PREFS)) if (k in saved && typeof saved[k] === typeof DEFAULT_PREFS[k]) p[k] = saved[k];
   if (!VIEWS.includes(p.start)) p.start = 'dashboard';
   if (!p.look2) { p.accent = 'peche'; p.look2 = 1; }
+  if (!p.off2) { p.offline = true; p.off2 = 1; } // hors-ligne complet activé pour tout le monde (déc. 2026)
   if (!ACCENTS[p.accent]) p.accent = 'peche';
   state.prefs = p;
   const f = store.json('bc.favs', []); state.favs = Array.isArray(f) ? f.filter((x) => typeof x === 'string') : [];
@@ -54,6 +55,7 @@ export function applyPrefs() {
   if (r.dataset.look === 'cosmos') r.setAttribute('data-theme', 'dark');
   else if (p.theme === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', p.theme);
   r.dataset.density = p.density;
+  r.dataset.fs = ['s', 'm', 'l', 'xl'].includes(p.fontSize) ? p.fontSize : 'm';
   r.dataset.secondary = p.secondary;
   const a = ACCENTS[p.accent] || ACCENTS.peche;
   r.style.setProperty('--accent-l', a.light);

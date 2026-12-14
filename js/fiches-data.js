@@ -188,7 +188,7 @@ export const FICHES = [
     id: 'sae301',
     code: 'SAE 3.01',
     title: 'Enzymologie appliquée à la biochimie médicale',
-    exam: { date: '2027-01-05', label: 'Mardi 5 janvier · 10 h 30 – 12 h · Amphi 1 · calculatrice conseillée' },
+    exam: { date: '2027-01-05', label: 'Mardi 5 janvier · 10 h 30 – 12 h · Amphi 3 · calculatrice conseillée' },
     sources: 'TP « Dosage de la phosphatase alcaline (PAL) » de la SAÉ 3.01 (compte rendu 2024/2025 du Drive de la promo, noté 16/20 : méthode cinétique continue + méthode en 2 points). Pas d’ancien écrit de SAÉ 3.01 dans le Drive : le reste vient du cours d’enzymologie (Michaelis-Menten, inhibitions, qualité).',
     intro: `<p>L’écrit de la SAÉ porte sur <b>ce que tu as fait en TP</b> : doser une enzyme du sang, la <b>phosphatase alcaline (PAL)</b>, et <b>critiquer tes résultats</b>. Il faut savoir trois choses : le <b>principe</b> du dosage, le <b>calcul</b> d’une activité en U/L, et le <b>contrôle de la qualité</b> (répétabilité, CV, points faibles du protocole).</p>
 <div class="fx-score"><div><b>Calculs</b><span>activité en U/L, méthode cinétique ou 2 points, dilution</span></div><div><b>Cours</b><span>vitesse initiale, Michaelis-Menten, inhibiteurs</span></div><div><b>Analyse</b><span>CV, triplicats, critique du protocole</span></div></div>

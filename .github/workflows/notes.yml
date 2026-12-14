@@ -1,0 +1,56 @@
+# Toutes les 2 heures : regarde si une nouvelle note est apparue dans le tableur publié, et prévient sur ntfy.
+# Pour l'activer : mettre la clé de publication (2PACX-…) dans SHEET_KEY ci-dessous.
+name: Nouvelle note
+on:
+  schedule:
+    - cron: '41 */2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: notes
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comparer les notes
+        env:
+          SHEET_KEY: ''
+          SHEET_GID: '371376160'
+          NTFY_TOPIC: biocampus-c2-hpycgdd3fjos
+        run: |
+          python3 - <<'PY'
+          import csv, io, os, hashlib, json, urllib.request
+          key = os.environ['SHEET_KEY'].strip()
+          if not key:
+              print('Clé du tableur pas encore renseignée : rien à faire.'); raise SystemExit
+          url = f"https://docs.google.com/spreadsheets/d/e/{key}/pub?gid={os.environ['SHEET_GID']}&single=true&output=csv"
+          txt = urllib.request.urlopen(url, timeout=30).read().decode('utf-8')
+          rows = [r for r in csv.reader(io.StringIO(txt))][1:]
+          notes = [(r[0].strip(), r[1].strip(), r[3].strip()) for r in rows if len(r) > 3 and r[3].strip()]
+          hsh = lambda t: hashlib.sha256('|'.join(t).encode()).hexdigest()[:16]
+          path = '.github/notes-vues.json'
+          vues = json.load(open(path)) if os.path.exists(path) else None
+          now = [hsh(t) for t in notes]
+          if vues is None:
+              print('Premier passage : on mémorise les notes actuelles sans prévenir.')
+          else:
+              new = [t for t in notes if hsh(t) not in set(vues)]
+              if new:
+                  msg = '\n'.join(f"📊 {r} · {e} : {n}/20" for r, e, n in new[:8])
+                  req = urllib.request.Request('https://ntfy.sh/' + os.environ['NTFY_TOPIC'], data=msg.encode('utf-8'), method='POST',
+                      headers={'Title': 'Nouvelle note' + ('s' if len(new) > 1 else ''), 'Tags': 'bar_chart', 'Click': 'https://zayx003-ui.github.io/Site-/?v=notes'})
+                  urllib.request.urlopen(req, timeout=20)
+                  print(len(new), 'nouvelle(s) note(s) signalée(s)')
+              else:
+                  print('Rien de nouveau.')
+          if vues is None or set(now) != set(vues):
+              json.dump(sorted(now), open(path, 'w'))
+              open('changed', 'w').write('1')
+          PY
+      - name: Mémoriser
+        run: |
+          if [ -f changed ]; then
+            git config user.name "zayx003-ui"; git config user.email "zayx003-ui@users.noreply.github.com"
+            git add .github/notes-vues.json && git commit -m "Notes vues (empreintes)" && git push
+          fi

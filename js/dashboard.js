@@ -12,6 +12,7 @@ import { semesterProgress } from './statistics.js';
 import { printReport } from './exports.js';
 import { heroFx, SEASON_STICKER, mascot, progressCard, dangerCard, shareCard } from './extras2.js';
 import { isCosmos, cosmosIntro, stopCosmosSound } from './cosmos.js';
+import { factCard } from './perso.js';
 import { canGlyph, computeFresh, isFresh, newBadge, celebrate, examCard, goalsUECard, gapBetween, gapPill } from './extras.js';
 
 function greeting() {
@@ -205,6 +206,7 @@ export function renderDashboard(host, ctx) {
     host.appendChild(h('div', { class: 'cx-board' }, h('p', { class: 'cx-label' }, 'Tableau de bord'), h('h2', { class: 'cx-board-t' }, 'Aujourd’hui.')));
   } else host.appendChild(hero(ctx));
   const mq = marquee(ctx); if (mq) host.appendChild(mq);
+  host.appendChild(factCard());
   const xc = examCard(ctx); if (xc) host.appendChild(xc);
   if (state.grades.status === 'ok') { const dg = dangerCard(state.grades.model, ctx); if (dg) host.appendChild(dg); }
   const w = [];

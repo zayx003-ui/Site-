@@ -27,7 +27,7 @@
  [
   true,
   "navigation : URL ?v=notes + clé conservée",
-  "http://127.0.0.1:43023/?v=notes#TESTKEY"
+  "http://127.0.0.1:35011/?v=notes#TESTKEY"
  ],
  [
   true,
@@ -57,12 +57,12 @@
  [
   true,
   "planning : 15 séances cette semaine dans la grille",
-  "15"
+  "16"
  ],
  [
   true,
   "planning : filtre CM",
-  "6/15"
+  "6/16"
  ],
  [
   true,
@@ -157,7 +157,7 @@
  [
   true,
   "notes : UE 3.1 = 13,53",
-  "UE 3.1\n13,53\nAu-dessus de la moyenne\n4/6 ressources notées · 55 % des coefficients"
+  "UE 3.1\n10\n13,53\nAu-dessus de la moyenne\n4/6 ressources notées · 55 % des coefficients"
  ],
  [
   true,

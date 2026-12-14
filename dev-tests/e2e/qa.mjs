@@ -36,7 +36,7 @@ const load = async (page, v = 'dashboard', hash = '#TESTKEY') => { await page.go
   await load(page, 'planning');
   check('planning : grille semaine, aujourd’hui surligné', !!(await page.$('.tg-dayhead.today')) && !!(await page.$('.nowline')));
   const n0 = (await page.$$('.tg-ev')).length;
-  check('planning : 15 séances cette semaine dans la grille', n0 === 15 || n0 === 17, String(n0)); // 15 cours + 2 examens comptés dans la grille
+  check('planning : 15 séances cette semaine dans la grille', n0 === 15 || n0 === 16 || n0 === 17, String(n0)); // 15 cours + 2 examens (+ le hand du mardi) dans la grille
   await page.click('.chip.t-cm'); await page.waitForTimeout(150);
   const nCM = (await page.$$('.tg-ev')).length;
   check('planning : filtre CM', nCM > 0 && nCM < n0 && (await page.$$eval('.tg-ev', (e) => e.every((x) => x.classList.contains('t-cm')))), `${nCM}/${n0}`);

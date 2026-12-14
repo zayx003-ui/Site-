@@ -6,6 +6,7 @@ import { UE_LIST, COEF } from './coefficients.js';
 import { generalStatsAt, neededForUE, EPS } from './math.js';
 import { achievementsCard } from './extras2.js';
 import { rankCard } from './extras3.js';
+import { constellationCard, xpCard } from './extras4.js';
 import { fmtNum, fmtDate, fmtSigned, plural, todayKey, addDays, dayDiff, weekStart, fmtDateTimeMs } from './util.js';
 import { card, emptyState, errorState, pageHead, dataNote, ueVar, gradeChip } from './components.js';
 import { hbars, lineChart, progressMatrix, bigScore, gauge } from './charts.js';
@@ -90,6 +91,8 @@ export function renderStats(host, ctx) {
   if (g.status === 'error') { host.appendChild(card(null, errorState(g.error, { retry: ctx.onRetry, what: 'Statistiques', extra: ctx.keyForm ? ctx.keyForm() : null }))); return; }
   const m = g.model, t = m.totals;
   const sp = semesterProgress();
+  host.appendChild(constellationCard(m, ctx));
+  host.appendChild(xpCard());
   host.appendChild(achievementsCard(m));
   const mk = (ic, k, v, sub) => h('div', { class: 'mini' }, h('span', { class: 'mini-ic' }, icon(ic, 18)), h('div', null, h('span', { class: 'mini-k' }, k), h('strong', { class: 'num' }, v), sub ? h('span', { class: 'mini-s' }, sub) : null));
   host.appendChild(h('div', { class: 'hero-stats' },

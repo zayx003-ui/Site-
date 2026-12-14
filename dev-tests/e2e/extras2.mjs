@@ -14,7 +14,7 @@ for (const [w, hh] of [[1366, 900], [390, 844]]) {
   await page.screenshot({ path: `${S}/y-dash-${w}.png` });
   await page.evaluate(() => scrollTo(0, 1100)); await page.waitForTimeout(800); await page.screenshot({ path: `${S}/y-dash2-${w}.png` });
   await go(page, 'stats');
-  ok(await page.locator('.ach').count() === 10, `${w} succès`);
+  ok(await page.locator('.ach').count() === 16, `${w} succès`);
   await go(page, 'widget');
   ok(await page.locator('.widget').count() === 1 && await page.locator('.sidebar').isHidden(), `${w} widget`);
   await page.screenshot({ path: `${S}/y-widget-${w}.png` });

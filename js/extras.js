@@ -99,24 +99,50 @@ export function rankBadge(ev) {
 let canSeq = 0;
 export function canGlyph(u, { onClick, size = '' } = {}) {
   const v = u.avg, lvl = v == null ? 0 : Math.max(0, Math.min(1, v / 20));
-  const H = 150, top = 22, bodyH = H - top - 10, liquidY = top + bodyH * (1 - lvl);
+  // Canette réaliste vue de face : couvercle et fond en aluminium, corps transparent qui laisse voir
+  // le liquide (sa hauteur = la moyenne de l'UE), ombrage cylindrique et reflets.
+  const H = 160, yTop = 30, yBot = 146, liquidY = yTop + (yBot - yTop) * (1 - lvl), yAt = (g) => yTop + (yBot - yTop) * (1 - g / 20);
   const id = 'cl' + (++canSeq);
   const tone = v == null ? 'none' : v >= 10 ? 'ok' : 'warn';
   const goal = state.goals[u.ue];
-  const goalY = goal != null ? top + bodyH * (1 - goal / 20) : null;
-  return h(onClick ? 'button' : 'span', { type: onClick ? 'button' : null, class: `can can-${u.idx} tone-${tone} ${size}`, style: { '--d': ((u.idx - 1) * 0.12) + 's' }, onclick: onClick || null,
+  const m = state.grades.status === 'ok' ? state.grades.model : null;
+  const fizz = !!(m && fresh && m.graded.some((x) => (x.res.coef?.[u.ue] || 0) > 0 && fresh.has(gradeKey(x.res, x.ev))));
+  const body = 'M14 15 C9 18 6 23 6 31 L6 137 C6 145 9 149 15 151.5 L65 151.5 C71 149 74 145 74 137 L74 31 C74 23 71 18 66 15 Z';
+  const stops = (arr) => arr.map(([o, c, a]) => sv('stop', { offset: o, 'stop-color': c, 'stop-opacity': a ?? 1 }));
+  return h(onClick ? 'button' : 'span', { type: onClick ? 'button' : null, class: `can can-${u.idx} tone-${tone} ${size}${fizz ? ' fizz' : ''}`, style: { '--d': ((u.idx - 1) * 0.12) + 's' }, onclick: onClick || null,
     'aria-label': `${u.ue} : ${v == null ? 'pas encore de note' : fmtNum(v) + ' sur 20'}${goal != null ? ', objectif ' + fmtNum(goal, goal % 1 ? 1 : 0) : ''}` },
-    sv('svg', { viewBox: `0 0 80 ${H}`, class: 'can-svg', 'aria-hidden': 'true' },
-      sv('defs', null, sv('clipPath', { id }, sv('rect', { x: 6, y: top, width: 68, height: bodyH, rx: 14 }))),
-      sv('rect', { x: 6, y: top, width: 68, height: bodyH, rx: 14, class: 'can-body' }),
+    sv('svg', { viewBox: `0 0 80 ${H}`, class: 'can-svg can-real', 'aria-hidden': 'true' },
+      sv('defs', null,
+        sv('clipPath', { id }, sv('path', { d: body })),
+        sv('linearGradient', { id: id + 'm', x1: '0', x2: '1', y1: '0', y2: '0' }, stops([[0, '#6d6d73'], [0.18, '#d9d9de'], [0.32, '#f7f7f9'], [0.5, '#a9a9b0'], [0.72, '#e8e8ec'], [0.9, '#8d8d94'], [1, '#5f5f66']])),
+        sv('linearGradient', { id: id + 'c', x1: '0', x2: '1', y1: '0', y2: '0' }, stops([[0, '#000', 0.55], [0.12, '#000', 0.18], [0.3, '#fff', 0.1], [0.55, '#000', 0], [0.85, '#000', 0.25], [1, '#000', 0.6]])),
+        sv('linearGradient', { id: id + 's', x1: '0', x2: '0', y1: '0', y2: '1' }, stops([[0, '#fff', 0], [0.12, '#fff', 0.75], [0.8, '#fff', 0.45], [1, '#fff', 0]]))),
+      // corps « verre »
+      sv('path', { d: body, class: 'can-body' }),
       sv('g', { 'clip-path': `url(#${id})` },
         sv('rect', { x: 0, y: liquidY, width: 80, height: H, class: 'can-liquid' }),
-        sv('path', { d: `M-80 ${liquidY} q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 v10 h-160z`, class: 'can-wave' }),
-        [0, 1, 2, 3, 4].map((b) => sv('circle', { cx: 16 + b * 12, cy: H - 14, r: 2 + (b % 3), class: 'can-bubble', style: `--b:${b}` })),
-        sv('line', { x1: 6, x2: 74, y1: top + bodyH / 2, y2: top + bodyH / 2, class: 'can-ten' }),
-        goalY != null ? sv('line', { x1: 6, x2: 74, y1: goalY, y2: goalY, class: 'can-goal' }) : null),
-      sv('rect', { x: 14, y: 8, width: 52, height: 16, rx: 6, class: 'can-lid' }),
-      sv('rect', { x: 6, y: top, width: 68, height: bodyH, rx: 14, class: 'can-outline' })),
+        lvl > 0 ? sv('ellipse', { cx: 40, cy: liquidY, rx: 36, ry: 3.2, class: 'can-surface' }) : null,
+        [0, 1, 2, 3, 4, 5].map((b) => sv('circle', { cx: 16 + b * 10 + (b % 2) * 3, cy: yBot - 6 - (b % 3) * 5, r: 0.9 + (b % 3) * 0.6, class: 'can-bubble', style: `--b:${b}` })),
+        sv('line', { x1: 6, x2: 74, y1: yAt(10), y2: yAt(10), class: 'can-ten' }),
+        goal != null ? sv('line', { x1: 6, x2: 74, y1: yAt(goal), y2: yAt(goal), class: 'can-goal' }) : null,
+        sv('rect', { x: 0, y: 0, width: 80, height: H, fill: `url(#${id}c)` }),
+        sv('rect', { x: 14, y: 34, width: 5, height: 104, rx: 2.5, fill: `url(#${id}s)`, class: 'can-spec' }),
+        sv('rect', { x: 62, y: 40, width: 1.8, height: 90, rx: 0.9, fill: `url(#${id}s)`, opacity: 0.45 })),
+      // graduation « 10 » sur le côté
+      sv('g', { class: 'can-scale' }, sv('line', { x1: 74, x2: 78, y1: yAt(10), y2: yAt(10) }), sv('text', { x: 79, y: yAt(10) - 2.5, 'text-anchor': 'end' }, '10')),
+      // fond en aluminium
+      sv('path', { d: 'M8 141 C9 147 12 150 15 151.5 L65 151.5 C68 150 71 147 72 141 Z', fill: `url(#${id}m)`, class: 'can-metal' }),
+      sv('ellipse', { cx: 40, cy: 151.5, rx: 25, ry: 3.2, fill: `url(#${id}m)`, class: 'can-metal' }),
+      // épaule + couvercle en aluminium
+      sv('path', { d: 'M14 15 C9 18 6 23 6 31 L74 31 C74 23 71 18 66 15 Z', fill: `url(#${id}m)`, class: 'can-metal' }),
+      sv('ellipse', { cx: 40, cy: 15, rx: 26, ry: 5.2, fill: `url(#${id}m)`, class: 'can-metal can-lid' }),
+      sv('ellipse', { cx: 40, cy: 15.4, rx: 21.5, ry: 3.8, class: 'can-lid-in' }),
+      sv('g', { class: 'can-pull' },
+        sv('rect', { x: 32, y: 11.6, width: 17, height: 6.4, rx: 3.2, fill: `url(#${id}m)` }),
+        sv('ellipse', { cx: 44.5, cy: 14.8, rx: 2.6, ry: 1.5, class: 'can-hole' }),
+        sv('circle', { cx: 36.5, cy: 14.8, r: 1.2, class: 'can-rivet' })),
+      sv('path', { d: body, class: 'can-outline' })),
+    fizz ? h('span', { class: 'can-fizz', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'), h('i')) : null,
     h('span', { class: 'can-v num' }, v == null ? '–' : fmtNum(v)),
     h('span', { class: 'can-n' }, u.ue));
 }

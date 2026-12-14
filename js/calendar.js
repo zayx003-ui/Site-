@@ -13,11 +13,12 @@ import {
 } from './components.js';
 import { gapBetween, gapPill } from './extras.js';
 import { minForExam, minList } from './extras3.js';
+import { personalEvents } from './perso.js';
 
 /* ───────── Sélecteurs partagés ───────── */
 export const isCourse = (ev) => ev.type === 'CM' || ev.type === 'TD' || ev.type === 'TP' || ev.type === 'EX' || ev.type === 'AUTO';
 export const isVisible = (ev) => (state.prefs.showTT || ev.type !== 'TT');
-export const calEvents = () => (state.cal.data ? state.cal.data.events.filter(isVisible) : []);
+export const calEvents = () => (state.cal.data ? (state.prefs.persoEvents === false ? state.cal.data.events : [...state.cal.data.events, ...personalEvents()].sort((a, b) => a.start - b.start)).filter(isVisible) : []);
 export const eventsOn = (day, list = calEvents()) => list.filter((e) => e.day === day).sort((a, b) => a.start - b.start);
 export function nextCourse(nowMs = getNow()) {
   return calEvents().filter((e) => isCourse(e) && e.end > nowMs).sort((a, b) => a.start - b.start)[0] || null;

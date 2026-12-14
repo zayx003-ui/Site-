@@ -17,6 +17,8 @@ export const TYPE_META = {
   OTHER: { label: 'Autre', long: 'Autre événement', icon: 'info', cls: 'other' },
   OFF: { label: 'Congé', long: 'Congé', icon: 'sun', cls: 'off' },
   TT: { label: 'Tiers temps', long: 'Tiers temps', icon: 'clock', cls: 'other' },
+  PERSO: { label: 'Perso', long: 'Activité perso', icon: 'star', cls: 'perso' },
+  STAGE: { label: 'Stage', long: 'Stage en laboratoire', icon: 'flask', cls: 'stage' },
 };
 export const VIEW_META = {
   dashboard: { label: 'Tableau de bord', short: 'Accueil', icon: 'home' },
@@ -25,6 +27,8 @@ export const VIEW_META = {
   stats: { label: 'Statistiques', short: 'Stats', icon: 'chart' },
   sim: { label: 'Simulateur', short: 'Simulateur', icon: 'calc' },
   revisions: { label: 'Révisions', short: 'Révisions', icon: 'book' },
+  stage: { label: 'Stage', short: 'Stage', icon: 'flask' },
+  outils: { label: 'Outils labo', short: 'Outils', icon: 'calc' },
   widget: { label: 'Widget', short: 'Widget', icon: 'grid', hidden: true },
   settings: { label: 'Paramètres', short: 'Réglages', icon: 'sliders' },
 };

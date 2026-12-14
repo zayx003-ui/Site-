@@ -75,6 +75,18 @@ function drawSpace(S, now, rm) {
     const len = Math.abs(streak) * s.depth * 6;
     if (len > 1.5) c.fillRect(sx, streak > 0 ? sy : sy - len, z * 0.8, len + z); else c.fillRect(sx, sy, z, z);
   }
+  // Saut en hyperespace au changement de page : traînées qui partent du centre.
+  const jt = window.__cxJump ? (now - window.__cxJump) / 650 : 2;
+  if (!rm && jt < 1) {
+    const cx = W / 2, cy = H / 2, k = Math.sin(jt * Math.PI);
+    c.strokeStyle = '#fff'; c.lineCap = 'round';
+    for (const L of S.layers) for (const s of L) {
+      const sx = s.x * W, sy = s.y * H, dx = sx - cx, dy = sy - cy, d0 = Math.hypot(dx, dy) || 1;
+      const len = (40 + d0 * 0.5) * k * s.depth * 12;
+      c.globalAlpha = Math.min(1, s.b * k * 1.4); c.lineWidth = s.s * d;
+      c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + dx / d0 * len, sy + dy / d0 * len); c.stroke();
+    }
+  }
   if (!rm) { // étoile filante de temps en temps
     if (!S.shoot && now > S.nextShoot) S.shoot = { x: (0.2 + Math.random() * 0.7) * W, y: Math.random() * H * 0.4, vx: -(0.6 + Math.random() * 0.5) * W, vy: (0.25 + Math.random() * 0.2) * H, t0: now, dur: 900 };
     if (S.shoot) {
@@ -209,7 +221,7 @@ function startLoop() {
     const rm = reduced();
     odd = !odd;
     if (space && space.cv.isConnected) {
-      const moving = Math.abs(scrollY - space.lastY) > 0.5 || Math.abs(space.vel) > 0.3;
+      const moving = Math.abs(scrollY - space.lastY) > 0.5 || Math.abs(space.vel) > 0.3 || (window.__cxJump && now - window.__cxJump < 700);
       // 30 images/s au repos (économie de batterie), 60 quand on défile ; image fixe si animations réduites
       if (rm ? (moving || !space.drawn) : (moving || odd)) { drawSpace(space, now, rm); space.drawn = true; }
     }

@@ -5,6 +5,7 @@ import { UE_LIST } from './coefficients.js';
 import { norm, fmtDate, fmtNum, cap, getNow } from './util.js';
 import { calEvents } from './calendar.js';
 import { TYPE_META, VIEW_META } from './config.js';
+import { FICHES } from './fiches-data.js';
 
 function buildIndex() {
   const idx = [];
@@ -24,9 +25,10 @@ function buildIndex() {
       if (ev.v != null) idx.push({ cat: 'Notes', text: `${res.code} ${res.name} ${ev.name} ${fmtNum(ev.v)} ${String(ev.v)}`, title: `${fmtNum(ev.v)}/20 · ${res.code} ${ev.name}`, sub: ev.date ? fmtDate(ev.date, { day: 'numeric', month: 'long' }) : '', ic: 'award', rank: 0, act: { t: 'res', code: res.code } });
     });
   }
+  FICHES.forEach((f) => f.sections.forEach((s) => idx.push({ cat: 'Fiches', text: `${f.code} ${f.title} ${s.title} ${s.html.replace(/<[^>]+>|\$\{[^}]*\}/g, ' ')}`, title: `${f.code} · ${s.title.replace(/^\d+\.\s*/, '')}`, sub: f.title, ic: 'book', rank: 0, act: { t: 'fiche', id: f.id, sec: s.id } })));
   return idx;
 }
-const ORDER = ['Cours', 'Salles', 'Ressources', 'UE', 'Évaluations', 'Notes'];
+const ORDER = ['Cours', 'Salles', 'Ressources', 'UE', 'Évaluations', 'Notes', 'Fiches'];
 
 export function openSearch(actions) {
   const idx = buildIndex();
@@ -40,6 +42,7 @@ export function openSearch(actions) {
     else if (a.t === 'res') actions.resource(a.code);
     else if (a.t === 'ue') actions.ue(a.ue);
     else if (a.t === 'view') actions.go(a.view);
+    else if (a.t === 'fiche' && actions.fiche) actions.fiche(a.id, a.sec);
   };
   const paint = () => {
     clear(list); items = [];

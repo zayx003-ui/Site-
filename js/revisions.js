@@ -6,12 +6,14 @@ import { store } from './util.js';
 import { card, pageHead, segmented } from './components.js';
 import { REVISION_SUBJECTS } from './revisions-data.js';
 import { FICHES } from './fiches-data.js';
+import { addXP, xpCard, flashcards, XP_HELP } from './extras4.js';
 import { fmtNum, todayKey, dayDiff, fmtDate, cap } from './util.js';
 
 const KEY = 'bc.rev';
 const load = () => { const v = store.json(KEY, {}); return v && typeof v === 'object' ? v : {}; };
 const save = (v) => store.setJson(KEY, v);
-const ui = { subject: null, filter: 'all', theme: 'all' };
+const ui = { subject: null, filter: 'all', theme: 'all', jump: null, mode: {} };
+export function openFiche(id, sec) { ui.subject = id; ui.jump = sec || null; ui.mode[id] = 'fiche'; }
 
 // Le contenu HTML provient exclusivement de revisions-data.js (texte statique écrit pour le site).
 function rich(html) { const d = h('div', { class: 'rv-rich' }); d.innerHTML = html; return d; }
@@ -55,7 +57,7 @@ function renderFiche(host, f, rerender) {
   let done = {};
   try { done = store.json(FKEY, {}) || {}; } catch (e) { done = {}; }
   const mine = done[f.id] || {};
-  const toggle = (sid) => { const d = (() => { try { return store.json(FKEY, {}) || {}; } catch (e) { return {}; } })(); d[f.id] = d[f.id] || {}; if (d[f.id][sid]) delete d[f.id][sid]; else d[f.id][sid] = 1; try { store.setJson(FKEY, d); } catch (e) { /* */ } rerender(); };
+  const toggle = (sid) => { const d = (() => { try { return store.json(FKEY, {}) || {}; } catch (e) { return {}; } })(); d[f.id] = d[f.id] || {}; if (d[f.id][sid]) delete d[f.id][sid]; else { d[f.id][sid] = 1; addXP(20, 'parts'); } try { store.setJson(FKEY, d); } catch (e) { /* */ } rerender(); };
   const n = f.sections.filter((x) => mine[x.id]).length;
   const days = f.exam?.date ? dayDiff(todayKey(), f.exam.date) : null;
   host.appendChild(h('section', { class: 'fx-hero' },
@@ -65,6 +67,12 @@ function renderFiche(host, f, rerender) {
       h('h2', null, f.title),
       f.exam ? h('p', { class: 'fx-when' }, f.exam.label) : null,
       h('div', { class: 'rv-progress' }, h('div', { class: 'rv-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(f.sections.length), 'aria-valuenow': String(n), 'aria-label': 'Parties maîtrisées' }, h('span', { style: `width:${Math.round(n / f.sections.length * 100)}%` })), h('p', { class: 'small' }, h('strong', { class: 'num' }, `${n}/${f.sections.length}`), ' parties maîtrisées')))));
+  if (f.qcm?.length) {
+    const mode = ui.mode[f.id] || 'fiche';
+    host.appendChild(h('div', { class: 'fx-mode' }, segmented([{ value: 'fiche', label: '📖 Fiche' }, { value: 'flash', label: '🃏 Flashcards' }, { value: 'qcm', label: '📝 QCM' }], mode, (v) => { ui.mode[f.id] = v; rerender(); }, 'Mode de révision')));
+    if (mode === 'flash') { host.appendChild(flashcards(f, rerender)); return; }
+    if (mode === 'qcm') { host.appendChild(qcmCard(f, rerender)); return; }
+  }
   host.appendChild(card('Ce que le prof demande', h('div', null, rich(f.intro), h('p', { class: 'muted small' }, 'Sources : ' + f.sources)), { icon: 'target' }));
   host.appendChild(h('nav', { class: 'fx-toc', 'aria-label': 'Sommaire de la fiche' }, f.sections.map((x) => h('a', { href: '#fx-' + x.id, class: mine[x.id] ? 'on' : '', onclick: (e) => { e.preventDefault(); document.getElementById('fx-' + x.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, mine[x.id] ? '✓ ' : '', x.title.replace(/^\d+\.\s*/, ''))), f.qcm?.length ? h('a', { href: '#fx-qcm', onclick: (e) => { e.preventDefault(); document.getElementById('fx-qcm')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, '📝 QCM final') : null));
   f.sections.forEach((x) => {
@@ -105,6 +113,7 @@ function qcmCard(f, rerender) {
         st.checked = true;
         const sc = f.qcm.filter((q, i) => st.picks[i] === q.ok).length;
         try { const b = store.json(QKEY, {}) || {}; if (!(b[f.id] >= sc)) { b[f.id] = sc; store.setJson(QKEY, b); } } catch (e) { /* */ }
+        addXP(3 * sc, 'qcm', { good: sc / N >= 0.75, perfect: sc === N });
         rerender();
       } }, 'Corriger'));
   const c = card(`QCM final · ${N} questions`, h('div', null, h('p', { class: 'muted small' }, 'Réponds à tout, puis corrige : chaque réponse est expliquée.'), list, foot), { icon: 'check' });
@@ -119,6 +128,8 @@ export function renderRevisions(host) {
   const upcoming = items.filter((i) => i.date >= todayKey()).sort((a, b) => a.date.localeCompare(b.date));
   if (!ui.subject || !items.some((i) => i.id === ui.subject)) ui.subject = (upcoming[0] || items[0]).id;
   host.appendChild(pageHead('Révisions', 'Fiches faites à partir des cours et des anciens partiels'));
+  host.appendChild(xpCard());
+  host.appendChild(h('p', { class: 'muted small xp-help' }, XP_HELP));
   host.appendChild(h('div', { class: 'fx-pick', role: 'tablist', 'aria-label': 'Choisir la matière' }, items.map((i) => {
     const f = FICHES.find((x) => x.id === i.id);
     const d = f?.exam?.date ? dayDiff(todayKey(), f.exam.date) : null;
@@ -126,7 +137,7 @@ export function renderRevisions(host) {
       h('b', null, i.label), h('small', null, i.kind === 'fiche' ? (d != null && d >= 0 ? `Partiel ${d === 0 ? 'aujourd’hui' : d === 1 ? 'demain' : 'dans ' + d + ' jours'}` : 'Fiche') : 'Anciens partiels · questions'));
   })));
   const fiche = FICHES.find((x) => x.id === ui.subject);
-  if (fiche) { renderFiche(host, fiche, rerender); return; }
+  if (fiche) { renderFiche(host, fiche, rerender); if (ui.jump) { const j = ui.jump; ui.jump = null; setTimeout(() => document.getElementById('fx-' + j)?.scrollIntoView({ block: 'start' }), 80); } return; }
   const subj = REVISION_SUBJECTS.find((s) => s.id === ui.subject) || REVISION_SUBJECTS[0];
   const prog = load();
   const all = subj.themes.flatMap((t) => t.questions);

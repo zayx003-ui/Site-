@@ -7,7 +7,7 @@ for (const [w, hh, sc] of [[1366, 900, 'light'], [390, 844, 'dark']]) {
   ok(await page.locator('.fx-pick-b').count() >= 2, `${w} choix des matières`);
   if (!(await page.locator('.fx-hero').count())) await page.click('.fx-pick-b:has-text("R3.12")');
   await page.waitForTimeout(300);
-  ok(await page.locator('.fx-card').count() === 8, `${w} 8 parties`);
+  ok(await page.locator('.fx-card:not(#fx-qcm)').count() === 8, `${w} 8 parties`);
   ok(await page.locator('.fx-fig svg').count() === 4, `${w} 4 schémas`);
   await page.locator('.fx-card .rv-st').first().click(); await page.waitForTimeout(200);
   ok((await page.locator('.fx-hero .small').innerText()).includes('1/8'), `${w} progression`);

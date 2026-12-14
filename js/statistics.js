@@ -5,6 +5,7 @@ import { APP } from './config.js';
 import { UE_LIST, COEF } from './coefficients.js';
 import { generalStatsAt, neededForUE, EPS } from './math.js';
 import { achievementsCard } from './extras2.js';
+import { rankCard } from './extras3.js';
 import { fmtNum, fmtDate, fmtSigned, plural, todayKey, addDays, dayDiff, weekStart, fmtDateTimeMs } from './util.js';
 import { card, emptyState, errorState, pageHead, dataNote, ueVar, gradeChip } from './components.js';
 import { hbars, lineChart, progressMatrix, bigScore, gauge } from './charts.js';
@@ -103,6 +104,7 @@ export function renderStats(host, ctx) {
     card('Moyennes par UE', hbars(m.ues.map((u) => ({ label: u.ue, value: u.avg, color: ueVar(u.idx), sub: u.avg == null ? 'pas de note' : `${Math.round(u.coverage * 100)} % notés`, onClick: () => ctx.goNotes && ctx.goNotes() }))), { ic: 'layers', sub: 'Barre complète = 20/20 · repère = 10/20' }),
     card('Moyennes par ressource', m.resources.some((r) => r.stats.avg != null) ? hbars([...m.resources].filter((r) => r.stats.avg != null).sort((a, b) => b.stats.avg - a.stats.avg).map((r) => ({ label: r.code, value: r.stats.avg, sub: r.name, onClick: () => ctx.goNotes && ctx.goNotes(r.code) }))) : emptyState({ ic: 'book', title: 'Aucune moyenne' }), { ic: 'book' })));
   host.appendChild(h('div', { class: 'grid-2' }, distributionCard(m), card('Évolution de la moyenne', cumulative(m), { ic: 'trend' })));
+  if (state.prefs.showPromo) host.appendChild(rankCard(m, ctx));
   if (state.prefs.showPromo) host.appendChild(card('Comparaison avec la promotion', pairBars(m), { ic: 'users', sub: 'Moyenne par ressource, pondérée par le poids de chaque évaluation notée.' }));
   host.appendChild(h('div', { class: 'grid-2' },
     card('Avancement global', h('div', null, progressMatrix(t.nEval, t.nGraded), h('p', { class: 'muted small' }, `${t.nGraded} évaluations notées sur ${t.nEval} (${Math.round(t.progress * 100)} %).`),

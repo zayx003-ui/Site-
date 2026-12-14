@@ -6,7 +6,7 @@ import { store } from './util.js';
 import { card, pageHead, segmented } from './components.js';
 import { REVISION_SUBJECTS } from './revisions-data.js';
 import { FICHES } from './fiches-data.js';
-import { todayKey, dayDiff, fmtDate, cap } from './util.js';
+import { fmtNum, todayKey, dayDiff, fmtDate, cap } from './util.js';
 
 const KEY = 'bc.rev';
 const load = () => { const v = store.json(KEY, {}); return v && typeof v === 'object' ? v : {}; };
@@ -66,7 +66,7 @@ function renderFiche(host, f, rerender) {
       f.exam ? h('p', { class: 'fx-when' }, f.exam.label) : null,
       h('div', { class: 'rv-progress' }, h('div', { class: 'rv-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(f.sections.length), 'aria-valuenow': String(n), 'aria-label': 'Parties maîtrisées' }, h('span', { style: `width:${Math.round(n / f.sections.length * 100)}%` })), h('p', { class: 'small' }, h('strong', { class: 'num' }, `${n}/${f.sections.length}`), ' parties maîtrisées')))));
   host.appendChild(card('Ce que le prof demande', h('div', null, rich(f.intro), h('p', { class: 'muted small' }, 'Sources : ' + f.sources)), { icon: 'target' }));
-  host.appendChild(h('nav', { class: 'fx-toc', 'aria-label': 'Sommaire de la fiche' }, f.sections.map((x) => h('a', { href: '#fx-' + x.id, class: mine[x.id] ? 'on' : '', onclick: (e) => { e.preventDefault(); document.getElementById('fx-' + x.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, mine[x.id] ? '✓ ' : '', x.title.replace(/^\d+\.\s*/, '')))));
+  host.appendChild(h('nav', { class: 'fx-toc', 'aria-label': 'Sommaire de la fiche' }, f.sections.map((x) => h('a', { href: '#fx-' + x.id, class: mine[x.id] ? 'on' : '', onclick: (e) => { e.preventDefault(); document.getElementById('fx-' + x.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, mine[x.id] ? '✓ ' : '', x.title.replace(/^\d+\.\s*/, ''))), f.qcm?.length ? h('a', { href: '#fx-qcm', onclick: (e) => { e.preventDefault(); document.getElementById('fx-qcm')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, '📝 QCM final') : null));
   f.sections.forEach((x) => {
     const body = h('div', { class: 'fx-body' }, rich(x.html),
       h('div', { class: 'fx-done' }, h('button', { type: 'button', class: 'rv-st ok' + (mine[x.id] ? ' on' : ''), 'aria-pressed': String(!!mine[x.id]), onclick: () => toggle(x.id) }, icon('check', 14), mine[x.id] ? 'Maîtrisé' : 'Je maîtrise cette partie')));
@@ -74,6 +74,42 @@ function renderFiche(host, f, rerender) {
     c.id = 'fx-' + x.id; c.classList.add('fx-card'); if (mine[x.id]) c.classList.add('is-done');
     host.appendChild(c);
   });
+  if (f.qcm?.length) host.appendChild(qcmCard(f, rerender));
+}
+
+/* ───────── QCM de fin de fiche : on répond, puis on corrige d'un coup ───────── */
+const QKEY = 'bc.qcm';
+const qState = {};
+function qcmCard(f, rerender) {
+  const st = (qState[f.id] = qState[f.id] || { picks: {}, checked: false });
+  let best = {};
+  try { best = store.json(QKEY, {}) || {}; } catch (e) { best = {}; }
+  const N = f.qcm.length, score = f.qcm.filter((q, i) => st.picks[i] === q.ok).length;
+  const list = h('ol', { class: 'qcm-list' }, f.qcm.map((q, i) => {
+    const pick = st.picks[i];
+    return h('li', { class: 'qcm-q' + (st.checked ? (pick === q.ok ? ' good' : ' bad') : '') },
+      h('p', { class: 'qcm-text' }, q.q),
+      h('div', { class: 'qcm-opts', role: 'radiogroup', 'aria-label': 'Question ' + (i + 1) }, q.a.map((a, j) => h('button', {
+        type: 'button', role: 'radio', 'aria-checked': String(pick === j), disabled: st.checked ? '' : null,
+        class: 'qcm-o' + (pick === j ? ' on' : '') + (st.checked && j === q.ok ? ' right' : '') + (st.checked && pick === j && j !== q.ok ? ' wrong' : ''),
+        onclick: () => { st.picks[i] = j; rerender(); },
+      }, h('span', { class: 'qcm-k' }, 'ABCDE'[j]), a))),
+      st.checked ? h('p', { class: 'qcm-why' }, pick === q.ok ? '✓ ' : '✗ ', q.why) : null);
+  }));
+  const answered = Object.keys(st.picks).length;
+  const foot = st.checked
+    ? h('div', { class: 'qcm-foot' }, h('p', { class: 'qcm-score num' }, h('b', null, `${score}/${N}`), ` · ${fmtNum(score / N * 20, 1)}/20`, best[f.id] != null ? h('small', null, ` · meilleur score : ${best[f.id]}/${N}`) : null),
+      h('button', { type: 'button', class: 'btn', onclick: () => { qState[f.id] = { picks: {}, checked: false }; rerender(); } }, 'Recommencer'))
+    : h('div', { class: 'qcm-foot' }, h('p', { class: 'muted small' }, `${answered}/${N} réponses`),
+      h('button', { type: 'button', class: 'btn primary', disabled: answered ? null : '', onclick: () => {
+        st.checked = true;
+        const sc = f.qcm.filter((q, i) => st.picks[i] === q.ok).length;
+        try { const b = store.json(QKEY, {}) || {}; if (!(b[f.id] >= sc)) { b[f.id] = sc; store.setJson(QKEY, b); } } catch (e) { /* */ }
+        rerender();
+      } }, 'Corriger'));
+  const c = card(`QCM final · ${N} questions`, h('div', null, h('p', { class: 'muted small' }, 'Réponds à tout, puis corrige : chaque réponse est expliquée.'), list, foot), { icon: 'check' });
+  c.id = 'fx-qcm'; c.classList.add('fx-card');
+  return c;
 }
 
 export function renderRevisions(host) {

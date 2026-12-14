@@ -12,6 +12,7 @@ import {
   eventStatus, countdown, eventMeta, dataNote,
 } from './components.js';
 import { gapBetween, gapPill } from './extras.js';
+import { minForExam, minList } from './extras3.js';
 
 /* ───────── Sélecteurs partagés ───────── */
 export const isCourse = (ev) => ev.type === 'CM' || ev.type === 'TD' || ev.type === 'TP' || ev.type === 'EX' || ev.type === 'AUTO';
@@ -73,6 +74,7 @@ export function openEvent(ev, { goNotes } = {}) {
     ev.groups.length ? ['users', 'Groupe', ev.groups.join(', ')] : null,
     ...((t) => (!t ? [] : [t.binome ? ['users', 'Binôme', t.binome] : null, t.groupe ? ['users', 'Groupe de SAE', 'Toi, ' + t.groupe.join(', ')] : null]))(teamFor(ev)),
     ev.code ? ['book', 'Ressource', ev.code + (ev.name && ev.type !== 'AUTO' ? ' – ' + ev.name : '')] : null,
+    ...((mins) => (mins && mins.length ? [['target', 'Note minimale', minList(mins)]] : []))(ev.type === 'EX' && state.grades.status === 'ok' ? minForExam(state.grades.model, ev.code) : null),
   ].filter(Boolean);
   const res = ev.code && state.grades.model ? state.grades.model.byCode.get(ev.code) : null;
   const body = h('div', { class: 'evd' },

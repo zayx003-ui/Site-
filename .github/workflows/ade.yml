@@ -17,6 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Notification de test (quand ce fichier change)
+        if: github.event_name == 'push'
+        run: |
+          curl -fsS -H "Title: BIO CAMPUS" -H "Tags: white_check_mark" -d "Notifications activées : tu seras prévenu quand ton emploi du temps change." "https://ntfy.sh/biocampus-c2-hpycgdd3fjos" >/dev/null || true
       - name: Télécharger le calendrier
         env:
           ADE_URL: https://planning.univ-lemans.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=2780&projectId=9&calType=ical&nbWeeks=44
@@ -49,6 +53,33 @@ jobs:
               t = re.sub(r'^(DTSTAMP|LAST-MODIFIED|SEQUENCE|CREATED):.*$', '', t, flags=re.M)
               return re.sub(r'\(Exported ?:[^)]*\)', '', t)
           same = norm(old) == norm(merged)
+          # Résumé des changements à venir (45 jours) pour la notification sur le téléphone.
+          from datetime import datetime, timedelta, timezone
+          from zoneinfo import ZoneInfo
+          P = ZoneInfo('Europe/Paris')
+          def info(e):
+              e2 = e.replace('\n ', '')
+              g = lambda k: (re.search(r'^' + k + r'[^:\n]*:(.*)$', e2, flags=re.M) or [None, ''])[1].strip()
+              st = g('DTSTART')
+              try: dt = datetime.strptime(st[:15], '%Y%m%dT%H%M%S').replace(tzinfo=timezone.utc).astimezone(P)
+              except Exception: dt = None
+              return g('UID'), {'t': dt, 's': g('SUMMARY'), 'l': g('LOCATION').replace('\\,', ',')}
+          now = datetime.now(P); lim = now + timedelta(days=45)
+          A = dict(info(e) for e in events(old)); B = dict(info(e) for e in events(new))
+          J = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim']
+          f = lambda d: f"{J[d.weekday()]} {d.day:02d}/{d.month:02d} {d.hour:02d}h{d.minute:02d}" if d else '?'
+          soon = lambda x: x['t'] and now <= x['t'] <= lim
+          lines = []
+          for u, b in sorted(B.items(), key=lambda kv: kv[1]['t'] or now):
+              a = A.get(u)
+              if not soon(b) and not (a and soon(a)): continue
+              if a is None: lines.append(f"➕ {f(b['t'])} · {b['s']}" + (f" ({b['l']})" if b['l'] else ''))
+              elif a['t'] != b['t']: lines.append(f"🕒 {b['s']} : {f(a['t'])} → {f(b['t'])}")
+              elif a['l'] != b['l']: lines.append(f"🚪 {f(b['t'])} · {b['s']} : salle {a['l'] or '?'} → {b['l'] or '?'}")
+          for u, a in A.items():
+              if u not in B and soon(a): lines.append(f"❌ annulé : {f(a['t'])} · {a['s']}")
+          msg = '\n'.join(lines[:10]) + (f"\n… et {len(lines) - 10} autre(s)" if len(lines) > 10 else '')
+          open('notif.txt', 'w', encoding='utf-8').write(msg if (lines and not same) else '')
           open(os.environ['GITHUB_OUTPUT'], 'a').write(f"changed={'false' if same else 'true'}\n")
           print(f"{len(past)} séances passées conservées, {len(nev)} reçues :", 'inchangé' if same else 'modifié')
           PY
@@ -56,6 +87,7 @@ jobs:
         if: steps.cmp.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          NTFY_TOPIC: biocampus-c2-hpycgdd3fjos
         run: |
           mv merged.ics ADECal.ics
           git config user.name "zayx003-ui"
@@ -64,3 +96,6 @@ jobs:
           git commit -m "Emploi du temps mis à jour depuis ADE"
           git push
           gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || echo "(republication du site : automatique)"
+          if [ -s notif.txt ]; then
+            curl -fsS -H "Title: Emploi du temps modifié" -H "Tags: calendar" -H "Click: https://zayx003-ui.github.io/Site-/?v=planning" --data-binary @notif.txt "https://ntfy.sh/$NTFY_TOPIC" >/dev/null && echo "Notification envoyée" || echo "Notification non envoyée"
+          fi

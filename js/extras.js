@@ -6,6 +6,7 @@ import { store, fmtNum, getNow, todayKey, dayDiff, fmtDate, fmtDur, cap, plural,
 import { neededForUE } from './math.js';
 import { card, btn, emptyState } from './components.js';
 import { upcomingExams, eventsOn } from './calendar.js';
+import { minForExam, minList } from './extras3.js';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -141,6 +142,7 @@ export function examCard(ctx) {
       h('p', { class: 'sticker exam-tag' }, 'Mode partiels'),
       h('h2', null, ex.name),
       h('p', { class: 'exam-when' }, `${cap(fmtDate(ex.day, { weekday: 'long', day: 'numeric', month: 'long' }))} · ${fmtTime(ex.startMin)}${ex.room ? ' · ' + ex.room : ''}`),
+      ((mins) => mins && mins.length ? h('div', { class: 'exam-need' }, h('p', null, 'Note minimale à ce partiel (avec tes notes actuelles) :'), minList(mins)) : null)(m && ex.code ? minForExam(m, ex.code) : null),
       needRows.length ? h('div', { class: 'exam-need' }, h('p', null, 'Note moyenne à viser sur tout ce qui reste de l’UE :'), h('ul', null, needRows)) : null,
       h('div', { class: 'exam-act' }, btn('Simuler', { ic: 'target', onClick: () => (res && ctx.goSim ? ctx.goSim(res.code) : ctx.go('sim')) }), btn('Tous les examens', { onClick: () => ctx.go('planning') }))));
 }

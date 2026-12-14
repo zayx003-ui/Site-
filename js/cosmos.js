@@ -117,7 +117,8 @@ function buildScene(ctx) {
   const snd = h('button', { type: 'button', class: 'cx-sound', 'aria-pressed': 'false', onclick: () => toggleSound(snd) },
     h('span', { class: 'cx-bars', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), h('b', null, 'SON'), h('em', null, 'OFF'), h('small', null, 'Touche pour activer'));
   const skip = h('button', { type: 'button', class: 'cx-skip', onclick: () => document.querySelector('.cx-board')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' }) }, 'Défile ↓');
-  const stick = h('div', { class: 'cx-stick' }, cv, head, h('div', { class: 'cx-orbit-wrap' }, orbit, note), skip, snd);
+  const jarBtn = h('button', { type: 'button', class: 'cx-jar', title: 'Un bocal à étoiles ?', 'aria-label': 'Ouvrir le bocal à étoiles', onclick: () => import('./jar.js').then((mod) => mod.openJar()) }, '✦');
+  const stick = h('div', { class: 'cx-stick' }, cv, head, h('div', { class: 'cx-orbit-wrap' }, orbit, note), jarBtn, skip, snd);
   scene = { el: h('section', { class: 'cx-intro', 'aria-label': 'Accueil' }, stick), cv, kicker, title, line, score, head, orbit, note, snd, skip, p: 0, sig: '', planet: null, size: [0, 0] };
   startLoop();
 }

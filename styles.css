@@ -1180,3 +1180,14 @@ html.cx-jump #main{animation:cxJumpIn .55s cubic-bezier(.2,.8,.2,1) both}
 .jar-cv:active{cursor:grabbing}
 .jar-hint{font-size:12.5px;color:var(--muted);text-align:center}
 .jar-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+/* Taille des notes calée sur la largeur réelle de la canette (et plus sur l'écran) */
+.can{container-type:inline-size}
+.cx-orbit .can-v{font-size:clamp(10px,21cqw,22px);padding:3px 6% 2px;letter-spacing:-.03em;overflow:hidden;text-overflow:clip}
+.cx-orbit .can-n{font-size:clamp(8.5px,13cqw,12px);padding:1px 7%}
+@media (max-width:420px){.cx-orbit .can-v{font-size:clamp(10px,21cqw,15px)}}
+/* Étoile qui ouvre le bocal (easter egg) */
+.cx-jar{position:absolute;right:clamp(16px,3vw,40px);top:max(80px,11vh);z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.3);color:#fff;font-size:18px;line-height:1;display:grid;place-items:center;opacity:.55;transition:opacity .2s,transform .3s;animation:jarTw 3.5s ease-in-out infinite}
+.cx-jar:hover,.cx-jar:focus-visible{opacity:1;transform:rotate(25deg) scale(1.1)}
+@keyframes jarTw{0%,100%{box-shadow:0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 18px rgba(255,255,255,.35)}}
+@media (max-width:760px){.cx-jar{top:66px;right:14px}}
+@media (prefers-reduced-motion: reduce){.cx-jar{animation:none}}

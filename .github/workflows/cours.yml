@@ -1,0 +1,58 @@
+# Chaque matin vers 6 h (heure de Paris en hiver) : programme sur ntfy un rappel 15 min avant chaque cours
+# de la journée, avec la salle et le binôme (ou le groupe de SAE). ntfy les délivre à l'heure prévue.
+name: Rappels de cours
+on:
+  schedule:
+    - cron: '7 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  programmer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Programmer les rappels du jour
+        env:
+          NTFY_TOPIC: biocampus-c2-hpycgdd3fjos
+          AVANCE_MIN: '15'
+        run: |
+          python3 - <<'PY'
+          import re, os, urllib.request
+          from datetime import datetime, timedelta, timezone
+          from zoneinfo import ZoneInfo
+          P = ZoneInfo('Europe/Paris')
+          # Binômes de TP et groupes de SAE (groupe C2, S3) : prénom + initiale, comme sur le site.
+          B = dict(hayden='Hayden S.-V.', evan='Evan D.-L.', elise='Élise Q.', loane='Loane S.', faustine='Faustine L.', tessie='Tessie B.', leane='Léane C.', thierry='Thierry P.', shiro='Shiro K.-G.', maelle='Maëlle F.')
+          TP = {'R3.01': 'hayden', 'R3.09': 'hayden', 'R3.11': 'hayden', 'R3.12': 'hayden', 'R3.02': 'evan', 'R3.16': 'evan', 'R3.03': 'elise', 'R3.17': 'elise', 'R3.08': 'loane', 'R3.10': 'loane', 'R3.14': 'loane', 'R3.15': 'faustine', 'R3.18': 'faustine'}
+          SAE = {'SAE 3.1': ('tessie', ['tessie', 'leane', 'faustine']), 'SAE 3.2': ('thierry', ['thierry', 'loane']), 'SAE 3.3': ('shiro', ['shiro', 'maelle'])}
+          t = open('ADECal.ics', encoding='utf-8', errors='replace').read().replace('\r\n', '\n').replace('\n ', '')
+          now = datetime.now(P); today = now.date(); avance = timedelta(minutes=int(os.environ['AVANCE_MIN']))
+          n = 0
+          for e in re.findall(r'BEGIN:VEVENT\n.*?END:VEVENT', t, flags=re.S):
+              g = lambda k: (re.search(r'^' + k + r'[^:\n]*:(.*)$', e, flags=re.M) or [None, ''])[1].strip()
+              s = g('SUMMARY').replace('\\,', ',')
+              if re.search(r'(?i)tiers.?temps|férié|vacances|congé', s): continue
+              try: d = datetime.strptime(g('DTSTART')[:15], '%Y%m%dT%H%M%S').replace(tzinfo=timezone.utc).astimezone(P)
+              except Exception: continue
+              if d.date() != today or d - avance < now + timedelta(minutes=1): continue
+              m = re.match(r'\s*(R\d\.\d+)', s); code = m.group(1) if m else None
+              ms = re.search(r'SA[EÉ]\s*(\d)\.0?(\d)', s)
+              if ms: code = f'SAE {ms.group(1)}.{ms.group(2)}'
+              typ = 'TP' if re.search(r'\bTP', s) else 'EX' if re.search(r'(?i)ecrit|écrit|examen|oraux', s) else 'AUTRE'
+              qui = ''
+              if code in SAE and not re.search(r'\b(CM|TD)\b', s) and not (typ == 'EX' and not re.search(r'(?i)oral', s)):
+                  bi, grp = SAE[code]
+                  qui = ('Binôme : ' + B[bi] + ' · ' if typ == 'TP' else '') + 'Groupe : toi, ' + ', '.join(B[x] for x in grp)
+              elif typ == 'TP' and code in TP:
+                  qui = 'Binôme : ' + B[TP[code]]
+              salle = g('LOCATION').replace('\\,', ',')
+              msg = f"{s}\n🕒 {d.hour} h {d.minute:02d}" + (f" · 🚪 {salle}" if salle else '') + (f"\n👥 {qui}" if qui else '')
+              titre = ('📝 Examen' if typ == 'EX' else '📚 Cours') + f" dans {int(avance.total_seconds() // 60)} min"
+              quand = int((d - avance).timestamp())
+              req = urllib.request.Request('https://ntfy.sh/' + os.environ['NTFY_TOPIC'], data=msg.encode('utf-8'), method='POST',
+                  headers={'Title': titre.encode('utf-8').decode('latin-1'), 'Tags': 'books', 'At': str(quand), 'Click': 'https://zayx003-ui.github.io/Site-/?v=planning'})
+              urllib.request.urlopen(req, timeout=20); n += 1
+              print('programmé', d.strftime('%H:%M'), '-', s, '|', qui)
+          print(n, 'rappel(s) programmé(s) pour aujourd’hui')
+          PY

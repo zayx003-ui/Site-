@@ -281,8 +281,15 @@ export function parseICS(text, { horizonDays = 800 } = {}) {
   return { events, warnings, exportedAt, lastModified: lastMod || null, cancelled, total: blocks.length };
 }
 
+// Copie tenue à jour toutes les 3 h par l'action GitHub « Emploi du temps ADE » : on lit d'abord la version
+// brute du dépôt (à jour sans attendre la republication du site), sinon le fichier publié avec le site.
+export const ICS_RAW = 'https://raw.githubusercontent.com/zayx003-ui/Site-/main/ADECal.ics';
 export async function loadCalendar(url = 'ADECal.ics') {
-  const { text, headers } = await fetchText(url, { what: 'l’emploi du temps' });
+  let res = null;
+  if (url === 'ADECal.ics' && /github\.io$/.test(location.hostname)) {
+    try { res = await fetchText(ICS_RAW, { what: 'l’emploi du temps' }); if (!/BEGIN:VCALENDAR/.test(res.text)) res = null; } catch { res = null; }
+  }
+  const { text, headers } = res || (await fetchText(url, { what: 'l’emploi du temps' }));
   if (/^\s*<(!doctype|html)/i.test(text)) throw new DataError('missing', 'Le fichier d’emploi du temps est introuvable sur le site (ADECal.ics).');
   const data = parseICS(text);
   const lm = headers.get('last-modified');

@@ -1,0 +1,52 @@
+# Récupère l'emploi du temps ADE (lien d'export anonyme, sans mot de passe) toutes les 3 heures
+# et met à jour ADECal.ics s'il a changé. Le site le relit tout seul.
+name: Emploi du temps ADE
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ade.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency: ade
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Télécharger le calendrier
+        env:
+          ADE_URL: https://planning.univ-lemans.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=2780&projectId=9&calType=ical&nbWeeks=44
+        run: |
+          curl -fsSL --retry 3 --retry-delay 20 --max-time 90 -A "Mozilla/5.0 (BIO CAMPUS)" "$ADE_URL" -o new.ics
+          grep -q "BEGIN:VCALENDAR" new.ics && grep -q "BEGIN:VEVENT" new.ics || { echo "Réponse inattendue d'ADE :"; head -c 400 new.ics; exit 1; }
+          echo "$(grep -c 'BEGIN:VEVENT' new.ics) séances reçues"
+      - name: Comparer (sans les horodatages d'export)
+        id: cmp
+        run: |
+          python3 - <<'PY'
+          import re, os
+          def norm(p):
+              if not os.path.exists(p): return ''
+              t = open(p, encoding='utf-8', errors='replace').read().replace('\r\n', '\n').replace('\n ', '')
+              t = re.sub(r'^(DTSTAMP|LAST-MODIFIED|SEQUENCE|CREATED):.*$', '', t, flags=re.M)
+              return re.sub(r'\(Exported ?:[^)]*\)', '', t)
+          same = norm('ADECal.ics') == norm('new.ics')
+          open(os.environ['GITHUB_OUTPUT'], 'a').write(f"changed={'false' if same else 'true'}\n")
+          print('inchangé' if same else 'modifié')
+          PY
+      - name: Publier
+        if: steps.cmp.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv new.ics ADECal.ics
+          git config user.name "zayx003-ui"
+          git config user.email "zayx003-ui@users.noreply.github.com"
+          git add ADECal.ics
+          git commit -m "Emploi du temps mis à jour depuis ADE"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || echo "(republication du site : automatique)"

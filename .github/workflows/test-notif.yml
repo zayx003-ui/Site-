@@ -1,0 +1,14 @@
+# Envoie une notification de test sur ntfy (se lance quand ce fichier est modifié, ou à la main).
+name: Notification de test
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/test-notif.yml']
+  workflow_dispatch:
+jobs:
+  envoyer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Envoyer
+        run: |
+          curl -fsS -H "Title: BIO CAMPUS 🚀" -H "Tags: sparkles" -H "Click: https://zayx003-ui.github.io/Site-/" -d "Test réussi : les notifications marchent ! Tu seras prévenu des changements d'emploi du temps et la veille de chaque partiel. (envoi n°2)" "https://ntfy.sh/biocampus-c2-hpycgdd3fjos"

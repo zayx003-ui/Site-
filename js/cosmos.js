@@ -113,7 +113,7 @@ function buildScene(ctx) {
     h('button', { type: 'button', class: 'cx-pill ghost', onclick: () => ctx.go('revisions') }, 'Réviser'));
   const head = h('div', { class: 'cx-head' }, kicker, title, line, score, cta);
   const orbit = h('div', { class: 'cx-orbit', role: 'group', 'aria-label': 'Moyennes provisoires des UE' });
-  const note = h('p', { class: 'cx-orbit-note' }, 'Une canette par UE, remplie selon ta moyenne · Le pointillé, c’est 10.');
+  const note = h('p', { class: 'cx-orbit-note' }, 'Un bocal d’étoiles par UE, rempli selon ta moyenne · Le pointillé, c’est 10 · Fais-les pencher, double appui pour les renverser.');
   const snd = h('button', { type: 'button', class: 'cx-sound', 'aria-pressed': 'false', onclick: () => toggleSound(snd) },
     h('span', { class: 'cx-bars', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), h('b', null, 'SON'), h('em', null, 'OFF'), h('small', null, 'Touche pour activer'));
   const skip = h('button', { type: 'button', class: 'cx-skip', onclick: () => document.querySelector('.cx-board')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' }) }, 'Défile ↓');

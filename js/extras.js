@@ -7,6 +7,7 @@ import { neededForUE } from './math.js';
 import { card, btn, emptyState } from './components.js';
 import { upcomingExams, eventsOn } from './calendar.js';
 import { minForExam, minList } from './extras3.js';
+import { starJar } from './starjar.js';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -98,6 +99,7 @@ export function rankBadge(ev) {
 /* ───────── Canette (moyenne d'UE) ───────── */
 let canSeq = 0;
 export function canGlyph(u, { onClick, size = '' } = {}) {
+  if (state.prefs.look !== 'canette') return starJar(u, { onClick, size }); // style Cosmos : bocal d'étoiles
   const v = u.avg, lvl = v == null ? 0 : Math.max(0, Math.min(1, v / 20));
   // Canette réaliste vue de face : couvercle et fond en aluminium, corps transparent qui laisse voir
   // le liquide (sa hauteur = la moyenne de l'UE), ombrage cylindrique et reflets.

@@ -1191,3 +1191,8 @@ html.cx-jump #main{animation:cxJumpIn .55s cubic-bezier(.2,.8,.2,1) both}
 @keyframes jarTw{0%,100%{box-shadow:0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 18px rgba(255,255,255,.35)}}
 @media (max-width:760px){.cx-jar{top:66px;right:14px}}
 @media (prefers-reduced-motion: reduce){.cx-jar{animation:none}}
+/* ───── Bocaux d'étoiles (style Cosmos, à la place des canettes) ───── */
+.sj-cv{display:block;width:100%;max-width:96px;aspect-ratio:80/150;touch-action:pan-y;cursor:grab;margin:0 auto}
+.sj-cv:active{cursor:grabbing}
+.cx-orbit .sj-cv{max-width:none}
+.can.sj{color:#fff}

@@ -1,9 +1,8 @@
+# (Désactivé en automatique : le site programme lui-même les rappels, voir js/reminders.js.)
 # Chaque matin vers 6 h (heure de Paris en hiver) : programme sur ntfy un rappel 30 min avant chaque cours
 # de la journée, avec la salle et le binôme (ou le groupe de SAE). ntfy les délivre à l'heure prévue.
 name: Rappels de cours
 on:
-  schedule:
-    - cron: '7 5 * * *'
   workflow_dispatch:
 permissions:
   contents: read

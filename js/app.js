@@ -8,6 +8,7 @@ import { renderPlanning, openEvent, jumpToDay, resetPlanning, setPlanningSearch 
 import { ensureSpace } from './cosmos.js';
 import { warpJump } from './extras4.js';
 import { installJarEgg } from './jar.js';
+import { scheduleReminders } from './reminders.js';
 import { setTeamEnabled } from './config.js';
 import { splitKey, GID } from './data.js';
 import { renderNotes, openResource, filterUE } from './grades.js';
@@ -204,7 +205,8 @@ function boot() {
   render();
 
   let raf = 0;
-  on('data', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (!modalOpen()) render(); else updateSync(); }); });
+  on('data', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (!modalOpen()) render(); else updateSync(); }); setTimeout(() => scheduleReminders(), 1500); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleReminders(); });
   on('prefs', () => { render(); });
   on('favs', () => {}); on('goals', () => {}); on('notes', () => {});
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (state.prefs.theme === 'auto') { updateThemeIcon(); emit('prefs', { k: 'theme' }); } });

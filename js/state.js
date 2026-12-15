@@ -19,7 +19,7 @@ export const ACCENTS = {
 };
 export const DEFAULT_PREFS = {
   theme: 'auto', start: 'dashboard', calView: 'week', timeFormat: '24', secondary: 'show',
-  density: 'comfortable', accent: 'peche', showPromo: true, showTT: false, offline: true, fontSize: 'm', persoEvents: true, semStart: '', name: '', look2: 0, sound: false, fx: 'auto', look: 'cosmos',
+  density: 'comfortable', accent: 'peche', showPromo: true, showTT: false, offline: true, fontSize: 'm', persoEvents: true, rappels: false, semStart: '', name: '', look2: 0, sound: false, fx: 'auto', look: 'cosmos',
 };
 export const VIEWS = ['dashboard', 'planning', 'notes', 'stats', 'sim', 'revisions', 'stage', 'outils', 'settings', 'widget'];
 

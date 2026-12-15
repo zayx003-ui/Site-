@@ -1,4 +1,5 @@
 // Paramètres : thème, accent, affichage, données locales, exports.
+import { scheduleReminders } from './reminders.js';
 import { h, icon, clear, toast, openModal } from './dom.js';
 import { state, setPref, resetPrefs, forgetKey, purgeLocal, clearCaches, ACCENTS, VIEWS, reload } from './state.js';
 import { APP, VIEW_META } from './config.js';
@@ -33,6 +34,7 @@ export function renderSettings(host, ctx) {
   const select = (k, opts, label) => h('select', { class: 'input', 'aria-label': label, onchange: (e) => setPref(k, e.target.value) }, opts.map(([v, l]) => h('option', { value: v, selected: v === p[k] ? '' : null }, l)));
 
   host.appendChild(card('Apparence', h('div', { class: 'setlist' },
+    row('Rappels sur ton téléphone', 'À activer sur TON téléphone seulement (sinon un autre appareil, celui de ta mère par exemple, enverrait des rappels en double). Via l’appli ntfy : chaque cours 30 min avant (avec ton binôme ou ton groupe de SAE) et la veille de chaque partiel à 20 h. Le site programme les 3 prochains jours à chaque ouverture.', h('div', { class: 'row-gap' }, segmented([{ value: "on", label: "Activés ici" }, { value: "off", label: "Coupés" }], p.rappels === true ? 'on' : 'off', (v) => { setPref('rappels', v === 'on'); if (v === 'on') setTimeout(async () => { const n = await scheduleReminders({ force: true }); toast(n ? `${n} rappel${n > 1 ? 's' : ''} programmé${n > 1 ? 's' : ''} pour les 3 prochains jours.` : 'Rappels activés.', 'ok'); }, 300); }, 'Rappels'), btn('Reprogrammer maintenant', { ic: 'refresh', onClick: async () => { const n = await scheduleReminders({ force: true }); toast(n ? `${n} rappel${n > 1 ? 's' : ''} programmé${n > 1 ? 's' : ''}.` : 'Tout est déjà programmé.', 'ok'); } }))),
     row('Taille du texte', 'Agrandit ou réduit tout le site.', segmented([{ value: 's', label: 'Petit' }, { value: 'm', label: 'Normal' }, { value: 'l', label: 'Grand' }, { value: 'xl', label: 'Très grand' }], p.fontSize || 'm', set('fontSize'), 'Taille du texte')),
     row('Handball et stage dans le planning', 'Ajoute ton hand du mardi (17 h 45) et tes journées de stage au TAGC.', segmented([{ value: 'on', label: 'Afficher' }, { value: 'off', label: 'Masquer' }], p.persoEvents === false ? 'off' : 'on', (v) => setPref('persoEvents', v === 'on'), 'Activités perso')),
     row('Style', 'Cosmos : noir et blanc dans l’espace, canettes en apesanteur. Canette : couleurs pop.', segmented([{ value: 'cosmos', label: 'Cosmos' }, { value: 'canette', label: 'Canette' }], p.look === 'canette' ? 'canette' : 'cosmos', set('look'), 'Style')),

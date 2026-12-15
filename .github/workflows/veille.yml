@@ -1,8 +1,7 @@
+# (Désactivé en automatique : le site programme lui-même les rappels, voir js/reminders.js.)
 # Chaque soir vers 20 h (heure de Paris en hiver) : notification ntfy s'il y a un partiel le lendemain.
 name: Rappel veille de partiel
 on:
-  schedule:
-    - cron: '3 19 * * *'
   workflow_dispatch:
 permissions:
   contents: read

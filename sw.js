@@ -15,6 +15,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;       // tout le reste (Google, polices) : réseau direct
+  if (url.pathname.includes('/karaoke/')) return;                                 // page indépendante : ne pas remplacer index.html en cache
   if (url.pathname.endsWith('.ics')) return;                                       // données personnelles : jamais en cache
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req, { cache: 'no-cache' }).then((r) => { const cp = r.clone(); caches.open(VERSION).then((c) => c.put('index.html', cp)); return r; })
